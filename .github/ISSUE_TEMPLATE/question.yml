@@ -1,0 +1,20 @@
+name: Question or idea
+description: An open problem to brainstorm, or a choice to make.
+labels: [question]
+body:
+  - type: textarea
+    attributes:
+      label: The question
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: What we know so far
+      description: Numbers with their setting and number of seeds, links to results or code.
+  - type: textarea
+    attributes:
+      label: Ideas
+  - type: textarea
+    attributes:
+      label: Close when
+      description: The evidence that settles it (a measurement, a timed run, a count from the data). Anyone can close the issue once that evidence is posted, with the choice and the reason in a comment. If it needs a discussion, add the for-meeting label. If it needs a discussion, add the for-meeting label.
+    validations: {required: true}

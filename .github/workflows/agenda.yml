@@ -1,0 +1,48 @@
+name: agenda
+# Once a week, rewrites the single open "agenda" issue with what the team should look at, and comments so everyone
+# watching it gets a notification. Creates the issue if none is open.
+on:
+  schedule:
+    - cron: "0 6 * * 0" # Sunday 06:00 UTC
+  workflow_dispatch:
+permissions:
+  issues: write
+  pull-requests: read
+jobs:
+  agenda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Build and post the agenda
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R: ${{ github.repository }}
+        run: |
+          since=$(date -u -d '7 days ago' +%F)
+          list() { out=$("$@"); [ -n "$out" ] && echo "$out" || echo "- nothing"; }
+          {
+            echo "Updated $(date -u +%F) by the agenda workflow. Edit freely; it is rewritten next week."
+            echo
+            echo "## To discuss (label \`for-meeting\`)"
+            list gh issue list --repo "$R" --label for-meeting --state open --json number,title --jq '.[] | "- #\(.number) \(.title)"'
+            echo
+            echo "## Pull requests waiting for review"
+            list gh pr list --repo "$R" --state open --json number,title,author --jq '.[] | "- #\(.number) \(.title) (\(.author.login))"'
+            echo
+            echo "## Taken but quiet for 2 days (label \`free-to-take\`)"
+            list gh issue list --repo "$R" --label free-to-take --state open --json number,title --jq '.[] | "- #\(.number) \(.title)"'
+            echo
+            echo "## Blocking work nobody has taken"
+            list gh issue list --repo "$R" --label blocking --label ready --search "no:assignee" --state open --json number,title --jq '.[] | "- #\(.number) \(.title)"'
+            echo
+            echo "## Done in the last 7 days"
+            list gh pr list --repo "$R" --state merged --search "merged:>=$since" --json number,title,author --jq '.[] | "- PR #\(.number) \(.title) (\(.author.login))"'
+            list gh issue list --repo "$R" --state closed --search "closed:>=$since" --json number,title --jq '.[] | "- #\(.number) \(.title)"'
+          } > body.md
+          n=$(gh issue list --repo "$R" --label agenda --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -z "$n" ]; then
+            gh issue create --repo "$R" --title "Weekly agenda" --label agenda --body-file body.md
+          else
+            gh issue edit "$n" --repo "$R" --body-file body.md
+            gh issue comment "$n" --repo "$R" --body "This week's agenda is in the issue description."
+          fi

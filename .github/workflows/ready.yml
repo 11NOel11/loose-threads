@@ -1,0 +1,34 @@
+name: ready
+# Labels an open issue "ready" when every issue in its "Blocked by" list is closed, and removes the label otherwise.
+on:
+  issues:
+    types: [closed, reopened, opened]
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: ready
+  cancel-in-progress: false
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Update ready labels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R: ${{ github.repository }}
+        run: |
+          gh issue list --repo "$R" --state open --limit 300 --json number,labels \
+            --jq '.[] | [.number, ([.labels[].name] | index("ready") != null), ([.labels[].name] | index("agenda") != null)] | @tsv' |
+          while IFS=$'\t' read -r n has_ready is_agenda; do
+            [ "$is_agenda" = "true" ] && continue
+            open_blockers=$(gh api "repos/$R/issues/$n/dependencies/blocked_by" --jq '[.[] | select(.state == "open")] | length')
+            if [ "$open_blockers" = "0" ] && [ "$has_ready" = "false" ]; then
+              gh issue edit "$n" --repo "$R" --add-label ready >/dev/null && echo "#$n ready"
+            elif [ "$open_blockers" != "0" ] && [ "$has_ready" = "true" ]; then
+              gh issue edit "$n" --repo "$R" --remove-label ready >/dev/null && echo "#$n blocked again"
+            fi
+          done
