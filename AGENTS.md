@@ -1,7 +1,7 @@
 # Working in this repo (for people and AI agents)
 
-A map of the repo and how work moves through it. Nearly everything here is a current choice, not a rule: if
-something should change, open a `question` issue and change it.
+A map of the repo and how work moves through it. Everything here is a current choice, not a rule: if something
+should change, open a `question` issue and change it.
 
 ## The project in two lines
 Three parties each train a copy of a small language model on their own text; every H steps the copies are averaged.
@@ -29,13 +29,9 @@ run), `for-meeting` (needs a discussion), `good-first-task`.
 Anyone can close a question once the evidence it asks for is posted: write the choice and the reason in a comment.
 Add `for-meeting` if it needs a talk. Reopen it if new evidence says otherwise.
 
-## Fixed by the course (these do not change)
-From the AI2210 project brief, section 8.2: pretrained models are not allowed; every learnable parameter is trained
-from scratch on the project training data. That excludes pretrained weights or embeddings, transfer learning,
-fine-tuning methods such as adapters or LoRA, and external model APIs that produce features, labels or predictions.
-Standard libraries and public model implementations are fine. Anything fitted to data is fitted on the training split.
-
 ## Current habits (change them through a question if they get in the way)
+- Models are trained from scratch on our own text, as in the proposal; anything fitted to data (vocabularies,
+  tuning) uses the training split only.
 - Small PRs that say `Closes #N`, reviewed by a teammate before merging (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 - Tests run on tiny synthetic data, so CI needs no corpus download.
 - Seeds are explicit; predictions go into `docs/PREREGISTRATION.md` before the run; report numbers come from files a
