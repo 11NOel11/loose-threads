@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# data is fetched by scripts/fetch_data.py; only provenance is tracked
+data/*.txt
+
+# run outputs and checkpoints stay out of git
+results/
+*.pt
+*.ckpt
+
+.DS_Store
+logs/
+runs/
+
+# private notes, cluster job scripts and drafts; never committed
+local/

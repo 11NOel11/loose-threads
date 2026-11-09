@@ -1,0 +1,28 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install numpy pytest ruff
+      - name: Format and lint
+        run: ruff format --check . && ruff check .
+      - name: No private paths, addresses or keys
+        run: |
+          if git grep -n -I -E '(/Users/|/home/[a-z]|\b10\.[0-9]+\.[0-9]+\.[0-9]+|\b192\.168\.|PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,})' -- . ':!.github/workflows/ci.yml'; then
+            echo "Remove the lines above before merging (see CONTRIBUTING.md, 'What never goes in git')."; exit 1
+          fi
+      - name: Tests
+        # exit code 5 means "no tests collected": allowed only until the first tests are merged
+        run: pytest -q || test $? -eq 5

@@ -1,0 +1,17 @@
+[project]
+name = "loose-threads"
+version = "0.1.0"
+description = "Consortium-training testbed: what a merged language model keeps and leaks"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["torch>=2.2", "numpy>=1.26"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["pilot"]  # frozen pilot script; kept byte-identical to what produced the pilot results
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
