@@ -1,12 +1,13 @@
 # How to contribute
 
-Short rules, the same for everyone and for any AI tool you use. If you use an AI assistant, tell it to read this file
-first; you are responsible for every line it writes.
+Short rules, the same for everyone and for any AI tool you use. Start with [`AGENTS.md`](AGENTS.md) for how the repo
+is organised. If you use an AI assistant, point it at both files; you are responsible for every line it writes.
 
 ## The rules
 1. **Never push to `main`.** Work on your own branch, named `<your-name>/<issue#>-<topic>`, e.g. `anel/4-data-stats`.
 2. **Every change reaches `main` through a pull request.**
-3. **Anyone can merge their own PR** once all of these are true:
+3. **A teammate reviews every PR.** Request a review from someone who did not write the change; once they approve and
+   all of these are true, the author merges:
    - CI is green (format, lint, tests).
    - New behaviour has a test.
    - Docs are updated: the README if usage changed, a docstring if the *why* is not obvious, and a row in
@@ -42,7 +43,7 @@ pytest -q
 The tests use tiny synthetic data, so they need no corpus download.
 
 ## What never goes in git
-- Corpus text (`data/*.txt`); `scripts/fetch_data.py` rebuilds it. Only `data/PROVENANCE.json` is tracked.
+- Corpus text (`data/*.txt`); the fetch scripts rebuild it. Only `data/PROVENANCE.json` is tracked.
 - Results, checkpoints, logs, virtual environments.
 - Passwords, tokens, cluster addresses, personal paths.
 

@@ -1,0 +1,24 @@
+# Pool rule 2: an assigned task with no update for 2 days gets the label "free-to-take",
+# so anyone can comment and take it over. Never closes anything. Runs once a day.
+name: claims
+on:
+  schedule: [{cron: "0 6 * * *"}]
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  free-to-take:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          include-only-assigned: true
+          days-before-issue-stale: 2
+          days-before-issue-close: -1
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: free-to-take
+          stale-issue-message: >
+            No update for 2 days, so this task is free to take: comment here, then assign yourself.
+            If you are still on it, just post a short update and the label goes away.
+          exempt-issue-labels: question,agenda

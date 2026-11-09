@@ -1,0 +1,28 @@
+name: Task
+description: A piece of work someone can pick up and finish.
+labels: [task]
+body:
+  - type: textarea
+    attributes:
+      label: Goal
+      description: One or two sentences. What and why.
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Done when
+      description: Checkable conditions, e.g. "script runs on the small config; table in the issue; CI green".
+    validations: {required: true}
+  - type: input
+    attributes:
+      label: Needs
+      description: Issues that must be finished first, e.g. "#3, #5". Leave empty if none.
+  - type: dropdown
+    attributes:
+      label: Size
+      options: ["S (under half a day)", "M (about a day)", "L (several days)"]
+    validations: {required: true}
+  - type: dropdown
+    attributes:
+      label: Needs cluster time for the full run?
+      options: ["No", "Yes"]
+    validations: {required: true}

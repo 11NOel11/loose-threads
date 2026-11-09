@@ -1,0 +1,13 @@
+name: Bug
+description: Something gives a wrong result or crashes.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what you expected
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: How to reproduce
+      description: The exact command, config and commit. Use the small config if possible.
+    validations: {required: true}
