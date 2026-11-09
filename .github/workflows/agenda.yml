@@ -36,8 +36,11 @@ jobs:
             list gh issue list --repo "$R" --label blocking --label ready --search "no:assignee" --state open --json number,title --jq '.[] | "- #\(.number) \(.title)"'
             echo
             echo "## Done in the last 7 days"
-            list gh pr list --repo "$R" --state merged --search "merged:>=$since" --json number,title,author --jq '.[] | "- PR #\(.number) \(.title) (\(.author.login))"'
-            list gh issue list --repo "$R" --state closed --search "closed:>=$since" --json number,title --jq '.[] | "- #\(.number) \(.title)"'
+            done_week() {
+              gh pr list --repo "$R" --state merged --search "merged:>=$since" --json number,title,author --jq '.[] | "- PR #\(.number) \(.title) (\(.author.login))"'
+              gh issue list --repo "$R" --state closed --search "closed:>=$since" --json number,title --jq '.[] | "- #\(.number) \(.title)"'
+            }
+            list done_week
           } > body.md
           n=$(gh issue list --repo "$R" --label agenda --state open --limit 1 --json number --jq '.[0].number // empty')
           if [ -z "$n" ]; then
