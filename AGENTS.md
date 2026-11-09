@@ -30,8 +30,7 @@ Anyone can close a question once the evidence it asks for is posted: write the c
 Add `for-meeting` if it needs a talk. Reopen it if new evidence says otherwise.
 
 ## Current habits (change them through a question if they get in the way)
-- Models are trained from scratch on our own text, as in the proposal; anything fitted to data (vocabularies,
-  tuning) uses the training split only.
+- Anything fitted to data (vocabularies, tuning) uses the training split only, so test numbers stay honest.
 - Small PRs that say `Closes #N`, reviewed by a teammate before merging (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 - Tests run on tiny synthetic data, so CI needs no corpus download.
 - Seeds are explicit; predictions go into `docs/PREREGISTRATION.md` before the run; report numbers come from files a

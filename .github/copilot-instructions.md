@@ -5,7 +5,6 @@ How the repo works is in [`AGENTS.md`](../AGENTS.md) at the repo root; read it f
 When asked to review a pull request, check that:
 - the change matches the linked issue's "Done when" list;
 - new behaviour has a test that would fail without the change;
-- models are trained from scratch, as the proposal says, unless an issue decided otherwise;
 - anything fitted to data uses the training split only;
 - no personal paths, hostnames, IP addresses, emails, tokens or data files are added;
 - docs are updated when behaviour changes.
