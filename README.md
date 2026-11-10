@@ -49,7 +49,7 @@ flowchart LR
 | 3. Report | Write-up and reproduction check | not started |
 | 4. Presentation | Slides and oral preparation | not started |
 
-Live status is on the project board (link added when it is created) and in the [issues](https://github.com/11NOel11/loose-threads/issues).
+Live status is on the [project board](https://github.com/users/11NOel11/projects/1) and in the [issues](https://github.com/11NOel11/loose-threads/issues).
 
 ## Reproduce
 Added with the first code pull requests.

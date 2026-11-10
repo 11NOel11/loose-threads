@@ -13,6 +13,8 @@ be recovered from it. More: [`README.md`](README.md); the plan: [`docs/proposal.
   evidence closes it.
 - **"Blocked by"** in an issue's sidebar shows what it waits on. A bot adds the `ready` label once nothing blocks it.
 - **Milestones** are the four stages. A stage ends when its gate (in the milestone description) is met.
+- **The [project board](https://github.com/users/11NOel11/projects/1)** has a Board view (Backlog, In progress, In
+  review, Done; cards move when PRs open and merge) and a "Ready to take" view.
 - **The weekly agenda issue** (label `agenda`) lists what to discuss, PRs waiting for review, and what got done.
 
 ```bash
