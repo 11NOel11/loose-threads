@@ -2,21 +2,22 @@ import json
 
 from loose_threads import grid, train
 
-TUNED = {"lstm": {"lr": 0.002}, "tf": {"lr": 0.001}, "ngram": {"order": 5, "smooth": 0.01}}
+TUNED = {"lstm": {"lr": 0.002}, "tf": {"lr": 0.001}, "tf-bpe": {"lr": 0.001}, "ngram": {"order": 5, "smooth": 0.01}}
 
 
 def test_tuning_gives_every_model_20_trials():
     lines = grid.tune_units()
-    for arch in ("lstm", "tf", "ngram"):
+    for arch in ("lstm", "tf", "tf-bpe", "ngram"):
         assert sum(f"--arch {arch} " in line for line in lines) == 20
     assert grid.LRS[0] == 1e-4 and grid.LRS[-1] == 1e-2
 
 
-def test_main_grid_is_the_210_units_of_the_proposal():
+def test_main_grid_is_the_proposals_210_units_plus_the_subword_transformer():
+    assert len(grid.main_units(TUNED, archs=("lstm", "tf", "ngram"))) == 210
     lines = grid.main_units(TUNED)
-    assert len(lines) == 210 and len(set(lines)) == 210
+    assert len(lines) == 300 and len(set(lines)) == 300
     ids = {train.unit_id(train.parse_args([*line.split(), "--out", "x"])) for line in lines}
-    assert len(ids) == 210  # every unit writes its own result file
+    assert len(ids) == 300  # every unit writes its own result file
     assert "consortium-tf-s2-k100-H500-lr0.001" in ids and "pooled-ngram-s0-k10-o5" in ids
 
 

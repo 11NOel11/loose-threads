@@ -22,7 +22,7 @@ def test_char_losses_match_the_mean_eval_loss():
 
 
 def test_table_compares_consortium_with_pooled(tmp_path, monkeypatch):
-    monkeypatch.setattr(canary, "measure_torch", lambda model, secret, device: {})
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {})
     (tmp_path / "data").mkdir()
     data = str(write_corpus(tmp_path / "data", names=("a", "b", "c"), lines=300))
     common = ["--arch", "lstm", "--corpora", "a,b,c", "--data-dir", data, "--steps", "4", "--threads", "1"]

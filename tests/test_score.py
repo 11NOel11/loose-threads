@@ -4,7 +4,7 @@ from .test_data import write_corpus
 
 
 def test_report_runs_on_a_small_grid(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(canary, "measure_torch", lambda model, secret, device: {"exposure": 5.0, "extracted": False})
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 5.0, "extracted": False})
     (tmp_path / "data").mkdir()
     data = str(write_corpus(tmp_path / "data", names=("a", "b", "c"), lines=300))
     common = ["--arch", "lstm", "--corpora", "a,b,c", "--data-dir", data, "--steps", "10", "--threads", "1"]

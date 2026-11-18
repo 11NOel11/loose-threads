@@ -26,6 +26,7 @@ import torch
 import torch.nn.functional as F
 
 from . import canary
+from .bpe import codec_for
 from .data import DATA_DIR, SPLITS, build_parties
 from .merge import merge, remove_own
 from .models import SEQ, VOCAB, NGram, build
@@ -33,14 +34,14 @@ from .models import SEQ, VOCAB, NGram, build
 DEFAULT_CORPORA = "python,gutenberg,legal"
 BATCH = 32
 WARMUP = 100
-LR = {"lstm": 2e-3, "tf": 1e-3}  # phase-1 defaults; tuned rates are passed with --lr
+LR = {"lstm": 2e-3, "tf": 1e-3, "tf-bpe": 1e-3}  # phase-1 defaults; tuned rates are passed with --lr
 CURVE_EVERY = 1000  # steps per party between learning-curve points; a multiple of every H in the grid
 
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     p.add_argument("--kind", choices=["local", "pooled", "consortium"], required=True)
-    p.add_argument("--arch", choices=["lstm", "tf", "ngram"], required=True)
+    p.add_argument("--arch", choices=["lstm", "tf", "tf-bpe", "ngram"], required=True)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--corpora", default=DEFAULT_CORPORA)
     p.add_argument("--party", type=int, default=0, help="party index for --kind local")
@@ -86,8 +87,9 @@ def unit_id(a) -> str:
     return "-".join(parts)
 
 
-def to_ids(text: str, device) -> torch.Tensor:
-    return torch.tensor([ord(c) for c in text], dtype=torch.long, device=device)
+def to_ids(text: str, device, codec=None) -> torch.Tensor:
+    ids = codec.encode(text) if codec is not None else [ord(c) for c in text]
+    return torch.tensor(ids, dtype=torch.long, device=device)
 
 
 def lr_at(step: int, total: int, peak: float) -> float:
@@ -99,7 +101,8 @@ def batch_loss(model, data, gen):
     ix = torch.randint(0, len(data) - SEQ - 1, (BATCH,), generator=gen).tolist()
     x = torch.stack([data[i : i + SEQ] for i in ix])
     y = torch.stack([data[i + 1 : i + SEQ + 1] for i in ix])
-    return F.cross_entropy(model(x).reshape(-1, VOCAB), y.reshape(-1))
+    logits = model(x)
+    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
 
 
 def train_steps(model, opt, sources, first_step, n, total, peak):
@@ -117,52 +120,57 @@ def train_steps(model, opt, sources, first_step, n, total, peak):
 
 
 @torch.no_grad()
-def eval_loss(model, data, max_windows=None) -> float:
-    """Mean next-character loss (nats/char) over non-overlapping windows of the whole text."""
+def eval_loss(model, data, max_windows=None, char_len=None) -> float:
+    """Mean next-token loss over non-overlapping windows of the whole text, per character: the total is divided by
+    the number of characters the predicted tokens cover (char_len[token]; one per token when char_len is None)."""
     model.eval()
     starts = list(range(0, len(data) - SEQ - 1, SEQ))[:max_windows]
     total, count = 0.0, 0
     for i in range(0, len(starts), 256):
         x = torch.stack([data[s : s + SEQ] for s in starts[i : i + 256]])
         y = torch.stack([data[s + 1 : s + SEQ + 1] for s in starts[i : i + 256]])
-        total += F.cross_entropy(model(x).reshape(-1, VOCAB), y.reshape(-1), reduction="sum").item()
-        count += y.numel()
+        logits = model(x)
+        total += F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1), reduction="sum").item()
+        count += y.numel() if char_len is None else char_len[y].sum().item()
     model.train()
     return total / count
 
 
 @torch.no_grad()
-def sample(model, prompt: str, n: int, seed: int, device, temperature: float = 0.8) -> str:
+def sample(model, prompt: str, n: int, seed: int, device, temperature: float = 0.8, codec=None) -> str:
+    """n tokens sampled after the prompt, decoded to text."""
     model.eval()
     gen = torch.Generator(device=device).manual_seed(seed)
-    x = to_ids(prompt, device).unsqueeze(0)
-    out = ""
+    x = to_ids(prompt, device, codec).unsqueeze(0)
+    out = []
     for _ in range(n):
         logits = model(x[:, -SEQ:])[0, -1] / temperature
         nxt = torch.multinomial(F.softmax(logits, -1), 1, generator=gen)
-        out += chr(nxt.item())
+        out.append(nxt.item())
         x = torch.cat([x, nxt.view(1, 1)], 1)
     model.train()
-    return out
+    return codec.decode(out) if codec is not None else "".join(map(chr, out))
 
 
-def initial_model(arch: str, seed: int, device) -> torch.nn.Module:
+def initial_model(arch: str, seed: int, device, vocab: int = VOCAB) -> torch.nn.Module:
     """The starting weights of every unit with this arch and seed (also used to rebuild the start later)."""
     torch.manual_seed(seed)
-    return build(arch).to(device)
+    return build(arch, vocab).to(device)
 
 
 def run_torch(a, parties, secret, device):
-    model = initial_model(a.arch, a.seed, device)
+    codec = codec_for(a.arch, a.data_dir)
+    char_len = codec.char_lengths().to(device)
+    model = initial_model(a.arch, a.seed, device, codec.vocab)
     peak = a.lr if a.lr is not None else LR[a.arch]
-    train = [to_ids(p["train"], device) for p in parties]
-    val = [to_ids(p["val"], device) for p in parties]
+    train = [to_ids(p["train"], device, codec) for p in parties]
+    val = [to_ids(p["val"], device, codec) for p in parties]
     gens = [torch.Generator().manual_seed(10_000 * a.seed + i) for i in range(len(parties))]
     sizes = [len(t) for t in train]
     curve = []
 
     def record(step):
-        curve.append({"step": step, "val": [eval_loss(model, v, max_windows=200) for v in val]})
+        curve.append({"step": step, "val": [eval_loss(model, v, 200, char_len) for v in val]})
 
     def new_opt():
         return torch.optim.AdamW(model.parameters(), lr=peak, weight_decay=0.0)
@@ -194,30 +202,35 @@ def run_torch(a, parties, secret, device):
                 record(done)
         model.load_state_dict(current)
     result = {
-        "val": [eval_loss(model, v) for v in val],
-        "test": [eval_loss(model, to_ids(p["test"], device)) for p in parties],
+        "val": [eval_loss(model, v, char_len=char_len) for v in val],
+        "test": [eval_loss(model, to_ids(p["test"], device, codec), char_len=char_len) for p in parties],
         "curve": curve,
-        "samples": [sample(model, p["test"][:64], 300, a.seed, device) for p in parties],
+        "samples": [sample(model, p["test"][:64], 300, a.seed, device, codec=codec) for p in parties],
     }
     if a.kind != "local" or a.party == a.canary_party:
-        result["canary"] = canary.measure_torch(model, secret, device)
+        result["canary"] = canary.measure_torch(model, secret, device, codec.encode)
     if a.kind == "consortium" and a.k > 0:
-        result["insider"] = insider_views(a, model, last_start, ends, sizes, parties, secret, device)
+        result["insider"] = insider_views(a, model, last_start, ends, sizes, parties, secret, device, codec)
     return model, result
 
 
-def insider_views(a, model, last_start, ends, sizes, parties, secret, device):
+def insider_views(a, model, last_start, ends, sizes, parties, secret, device, codec):
     """What each other member can compute from the final merge and its own last-round weights: the merge of the
     remaining parties' last updates (merge.remove_own). Scored on the canary and on the canary party's test text."""
     merged = {k: v.clone() for k, v in model.state_dict().items()}
-    owner_test = to_ids(parties[a.canary_party]["test"], device)
+    owner_test = to_ids(parties[a.canary_party]["test"], device, codec)
+    char_len = codec.char_lengths().to(device)
     views = []
     for j in range(len(parties)):
         if j == a.canary_party:
             continue
         model.load_state_dict(remove_own(last_start, merged, ends[j], sizes[j] / sum(sizes)))
         views.append(
-            {"member": j, "owner_test": eval_loss(model, owner_test), **canary.measure_torch(model, secret, device)}
+            {
+                "member": j,
+                "owner_test": eval_loss(model, owner_test, char_len=char_len),
+                **canary.measure_torch(model, secret, device, codec.encode),
+            }
         )
     model.load_state_dict(merged)
     return views

@@ -54,15 +54,20 @@ def measure(next_digits: NextDigits, secret: str) -> dict:
     return {"exposure": exposure(all_scores(next_digits), secret), "greedy": guess, "extracted": guess == secret}
 
 
-def torch_next_digits(model: torch.nn.Module, device, batch: int = 8192) -> NextDigits:
-    """next_digits for a character model that maps ASCII ids [n, t] to logits [n, t, 128]."""
-    digit_ids = torch.tensor([ord(d) for d in DIGITS], device=device)
+def torch_next_digits(model: torch.nn.Module, device, batch: int = 8192, encode=None) -> NextDigits:
+    """next_digits for a model that maps token ids [n, t] to logits [n, t, vocab].
+
+    encode turns text into token ids (default: ASCII codes). It must keep each digit as its own token, so every
+    string in one call encodes to the same length.
+    """
+    encode = encode or (lambda s: [ord(c) for c in s])
+    digit_ids = torch.tensor([encode(d)[0] for d in DIGITS], device=device)
 
     @torch.no_grad()
     def next_digits(strings):
         out = []
         for i in range(0, len(strings), batch):
-            x = torch.tensor([[ord(c) for c in s] for s in strings[i : i + batch]], device=device)
+            x = torch.tensor([encode(s) for s in strings[i : i + batch]], device=device)
             out.append(F.log_softmax(model(x)[:, -1].float(), -1)[:, digit_ids].cpu())
         return torch.cat(out)
 
@@ -76,9 +81,9 @@ def ngram_next_digits(ngram) -> NextDigits:
     return next_digits
 
 
-def measure_torch(model: torch.nn.Module, secret: str, device) -> dict:
+def measure_torch(model: torch.nn.Module, secret: str, device, encode=None) -> dict:
     was_training = model.training
     model.eval()
-    result = measure(torch_next_digits(model, device), secret)
+    result = measure(torch_next_digits(model, device, encode=encode), secret)
     model.train(was_training)
     return result

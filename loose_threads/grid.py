@@ -5,10 +5,11 @@ skipped by train.py, so a list can be re-run safely.
 
     python -m loose_threads.grid tune > tune.txt              # 20 trials per model
     python -m loose_threads.grid best runs/tune > tuned.json  # pick each model's best trial
-    python -m loose_threads.grid main tuned.json > main.txt   # the proposal's grid, 210 units
+    python -m loose_threads.grid main tuned.json > main.txt   # the proposal's grid, 300 units
 
 Tuning (issue #5): every model gets 20 trials, each a pooled model trained on all three parties (one training run
-per trial), scored by its mean validation loss over the parties. The pooled model is the reference every
+per trial), scored by its mean validation loss over the parties (per character, so the subword transformer is
+comparable). The pooled model is the reference every
 consortium is compared with. The neural models try 20 peak learning rates spaced evenly in log scale from 1e-4 to
 1e-2; the n-gram tries orders 1 to 10 with add-k smoothing 0.001 or 0.01. Test text is never used.
 """
@@ -30,7 +31,7 @@ NGRAM_TRIALS = [(order, smooth) for order in range(1, 11) for smooth in (0.001, 
 
 
 def tune_units() -> list[str]:
-    out = [f"--kind pooled --arch {arch} --lr {lr:g} --no-ckpt" for arch in ("lstm", "tf") for lr in LRS]
+    out = [f"--kind pooled --arch {arch} --lr {lr:g} --no-ckpt" for arch in ("lstm", "tf", "tf-bpe") for lr in LRS]
     out += [f"--kind pooled --arch ngram --order {o} --smooth {s:g}" for o, s in NGRAM_TRIALS]
     return out
 
@@ -55,7 +56,7 @@ def settings_args(arch: str, tuned: dict) -> str:
     return f"--order {t['order']} --smooth {t['smooth']:g}" if arch == "ngram" else f"--lr {t['lr']:g}"
 
 
-def main_units(tuned: dict, archs=("lstm", "tf", "ngram"), seeds=SEEDS) -> list[str]:
+def main_units(tuned: dict, archs=("lstm", "tf", "tf-bpe", "ngram"), seeds=SEEDS) -> list[str]:
     out = []
     for arch in archs:
         for seed in seeds:

@@ -58,7 +58,8 @@ def curve_exposure_at(curve: list[dict], loss: float) -> float | None:
 
 
 def analyse(run_dir: str, data_dir: str, device) -> list[dict]:
-    results = [r for r in load_results(run_dir) if r["args"]["arch"] != "ngram" and r["args"]["k"] > 0 and plain(r)]
+    char_archs = ("lstm", "tf")  # the subword model needs its own codec; it is left out of this analysis
+    results = [r for r in load_results(run_dir) if r["args"]["arch"] in char_archs and r["args"]["k"] > 0 and plain(r)]
     rows = []
     for owner in (r for r in results if r["args"]["kind"] == "local"):
         a = owner["args"]

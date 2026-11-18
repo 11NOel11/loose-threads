@@ -22,7 +22,7 @@ def test_analysis_puts_merged_and_insider_points_against_the_owner_curve(tmp_pat
     (tmp_path / "data").mkdir()
     data = str(write_corpus(tmp_path / "data", names=("a", "b", "c"), lines=300))
     fake = {"exposure": 3.0, "greedy": "000000", "extracted": False}
-    monkeypatch.setattr(canary, "measure_torch", lambda model, secret, device: dict(fake))
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: dict(fake))
     common = ["--arch", "lstm", "--k", "3", "--corpora", "a,b,c", "--data-dir", data, "--steps", "4"]
     for kind in (["--kind", "local"], ["--kind", "pooled"], ["--kind", "consortium", "--H", "2"]):
         train.main([*kind, *common, "--out", str(tmp_path / "run"), "--threads", "1"])
