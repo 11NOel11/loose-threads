@@ -17,6 +17,7 @@ Example:
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -131,6 +132,7 @@ def train_steps(model, opt, sources, first_step, n, total, peak):
 def eval_loss(model, data, max_windows=None, char_len=None) -> float:
     """Mean next-token loss over non-overlapping windows of the whole text, per character: the total is divided by
     the number of characters the predicted tokens cover (char_len[token]; one per token when char_len is None)."""
+    was_training = model.training
     model.eval()
     starts = list(range(0, len(data) - SEQ - 1, SEQ))[:max_windows]
     total, count = 0.0, 0
@@ -140,7 +142,7 @@ def eval_loss(model, data, max_windows=None, char_len=None) -> float:
         logits = model(x)
         total += F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1), reduction="sum").item()
         count += y.numel() if char_len is None else char_len[y].sum().item()
-    model.train()
+    model.train(was_training)
     return total / count
 
 
@@ -174,7 +176,7 @@ def run_torch(a, parties, secret, device):
     train = [to_ids(p["train"], device, codec) for p in parties]
     val = [to_ids(p["val"], device, codec) for p in parties]
     gens = [torch.Generator().manual_seed(10_000 * a.seed + i) for i in range(len(parties))]
-    sizes = [len(t) for t in train]
+    sizes = [len(p["train"]) for p in parties]  # characters, not tokens: the subword codec splits texts unevenly
     curve = []
 
     def record(step):
@@ -287,6 +289,11 @@ def data_hashes(data_dir, corpora):
     return {c: {part: prov.get(c, {}).get(part, {}).get("sha256") for part in SPLITS} for c in corpora}
 
 
+def bpe_hash(data_dir):
+    with open(os.path.join(data_dir, "bpe.json"), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
 def main(argv=None):
     a = parse_args(argv)
     if a.arch == "ngram" and a.kind == "consortium":
@@ -312,6 +319,7 @@ def main(argv=None):
         args=vars(a),
         corpora=corpora,
         data_sha256=data_hashes(a.data_dir, corpora),
+        bpe_sha256=bpe_hash(a.data_dir) if a.arch == "tf-bpe" else None,
         secret=secret,
         device=str(device),
         torch=torch.__version__,

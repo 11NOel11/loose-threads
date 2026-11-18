@@ -79,11 +79,16 @@ def compare(point: dict, curves: dict) -> dict:
 def analyse(run_dir: str, data_dir: str, device) -> list[dict]:
     char_archs = ("lstm", "tf")  # the subword model needs its own codec; it is left out of this analysis
     results = [r for r in load_results(run_dir) if r["args"]["arch"] in char_archs and r["args"]["k"] > 0 and plain(r)]
+    owners = {}  # one owner per (arch, seed, k); a run scored every N steps (early stopping) wins
+    for r in results:
+        a = r["args"]
+        if a["kind"] == "local" and a["party"] == a["canary_party"]:
+            key = (a["arch"], a["seed"], a["k"])
+            if key not in owners or "track" in r:
+                owners[key] = r
     rows = []
-    for owner in (r for r in results if r["args"]["kind"] == "local"):
+    for owner in owners.values():
         a = owner["args"]
-        if a["party"] != a["canary_party"]:
-            continue
         arch, seed, k, cp = a["arch"], a["seed"], a["k"], a["canary_party"]
         start = initial_model(arch, seed, device)
         start_state = {n: v.clone() for n, v in start.state_dict().items()}
@@ -141,11 +146,14 @@ def main(argv=None):
     rows = analyse(a.run_dir, a.data_dir, torch.device(a.device))
     with open(a.out or os.path.join(a.run_dir, "equal_fit.json"), "w") as f:
         json.dump(rows, f)
-    gaps = [pt["below_curve_bits"] for r in rows for pt in r["points"] if pt["below_curve_bits"] is not None]
-    if gaps:
-        print(
-            f"{len(gaps)} points; bits below the curve: median {np.median(gaps):.2f}, range {min(gaps):.2f} to {max(gaps):.2f}"
-        )
+    for curve in ("pullback", "early_stop"):  # how many points each curve reaches: the rest have no equal-fit match
+        pts = [p for r in rows for p in r["points"] if p["view"] == "merged" and p["kind"] == "consortium"]
+        gaps = [p[f"{curve}_exposure_gap"] for p in pts if p[f"{curve}_exposure_gap"] is not None]
+        if gaps:
+            print(
+                f"{curve}: {len(gaps)} of {len(pts)} merged consortium points reachable; exposure gap median "
+                f"{np.median(gaps):.2f} bits, range {min(gaps):.2f} to {max(gaps):.2f}"
+            )
 
 
 if __name__ == "__main__":

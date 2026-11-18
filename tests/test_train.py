@@ -87,3 +87,17 @@ def test_tracking_and_rounds(corpus, tmp_path, monkeypatch):
     con = run(corpus, tmp_path / "con", "--kind", "consortium", "--arch", "lstm", "--k", "3", "--H", "2")
     assert [r["step"] for r in con["rounds"]] == [4]  # steps=4 is the end, so one scored round here
     assert con["insider"] == con["rounds"][-1]["insider"] and len(con["rounds"][0]["insider"]) == 2
+
+
+def test_subword_consortium_weights_parties_by_characters(corpus, tmp_path, monkeypatch):
+    from loose_threads import bpe
+    from loose_threads.data import load_split
+
+    texts = [load_split(c, "train", corpus) for c in "abc"]
+    bpe.fit("\n".join(texts) + canary.PREFIX * 20, 40).save(f"{corpus}/bpe.json")
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    seen = []
+    real_merge = train.merge
+    monkeypatch.setattr(train, "merge", lambda start, ends, w: seen.append(list(w)) or real_merge(start, ends, w))
+    run(corpus, tmp_path / "w", "--kind", "consortium", "--arch", "tf-bpe", "--H", "2")
+    assert seen[0] == [len(t) for t in texts]  # characters, not tokens (code review, 19 Nov)

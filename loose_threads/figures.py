@@ -30,7 +30,10 @@ def equal_fit_figure(rows: list[dict], path: str) -> None:
             for r in (r for r in rows if r["arch"] == arch and r["k"] == k):
                 curve = sorted(r["curve"], key=lambda p: p["lam"])
                 ax.plot([p["owner_test"] for p in curve], [p["exposure"] for p in curve], color="0.6", lw=1, zorder=1)
+                final = max((p.get("step") or 0 for p in r["points"]), default=0)
                 for p in r["points"]:
+                    if (p.get("step") or 0) != final:  # mid-training merges are analysed separately
+                        continue
                     colour = "black" if p["kind"] == "pooled" else H_COLOURS.get(p["H"], "C3")
                     marker = "s" if p["kind"] == "pooled" else "o"
                     face = colour if p["view"] == "merged" else "none"
@@ -40,7 +43,13 @@ def equal_fit_figure(rows: list[dict], path: str) -> None:
             ax.set_ylabel("exposure (bits)", fontsize=8)
             ax.set_ylim(-0.5, 20.5)
             ax.tick_params(labelsize=7)
-            losses = [p["owner_test"] for r in rows if r["arch"] == arch for p in r["points"]]
+            losses = [
+                p["owner_test"]
+                for r in rows
+                if r["arch"] == arch
+                for p in r["points"]
+                if (p.get("step") or 0) == max(q.get("step") or 0 for q in r["points"])
+            ]
             if losses:  # the merged models sit in a narrow range of loss; show it with some of the curve around it
                 ax.set_xlim(max(losses) + 0.8, min(losses) - 0.1)
             else:
