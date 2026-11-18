@@ -56,6 +56,7 @@ def parse_args(argv=None):
     p.add_argument("--data-dir", default=DATA_DIR)
     p.add_argument("--out", required=True)
     p.add_argument("--no-ckpt", action="store_true")
+    p.add_argument("--device", default=None, help="torch device (default: cuda if available, else cpu)")
     p.add_argument("--threads", type=int, default=int(os.environ.get("OMP_NUM_THREADS", "4")))
     return p.parse_args(argv)
 
@@ -252,7 +253,7 @@ def main(argv=None):
         print("exists, skipping", uid)
         return
     torch.set_num_threads(a.threads)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device(a.device or ("cuda" if torch.cuda.is_available() else "cpu"))
     corpora = a.corpora.split(",")
     small = a.small if a.small >= 0 else None
     parties, secret = build_parties(corpora, a.seed, a.k, a.canary_party, small, a.mixed, a.data_dir)
