@@ -6,6 +6,7 @@ skipped by train.py, so a list can be re-run safely.
     python -m loose_threads.grid tune > tune.txt              # 20 trials per model
     python -m loose_threads.grid best runs/tune > tuned.json  # pick each model's best trial
     python -m loose_threads.grid main tuned.json > main.txt   # the proposal's grid, 300 units
+    python -m loose_threads.grid followup tuned.json > followup.txt   # canary runs with the stronger controls
 
 Tuning (issue #5): every model gets 20 trials, each a pooled model trained on all three parties (one training run
 per trial), scored by its mean validation loss over the parties (per character, so the subword transformer is
@@ -73,12 +74,27 @@ def main_units(tuned: dict, archs=("lstm", "tf", "tf-bpe", "ngram"), seeds=SEEDS
     return out
 
 
+def followup_units(tuned: dict, archs=("lstm", "tf"), seeds=SEEDS) -> list[str]:
+    """The canary runs again, for the stronger controls: the owner alone scored every 100 steps (early stopping),
+    and every consortium scored at steps 1000, 2000 and 3000 (merges and members' views mid-training)."""
+    out = []
+    for arch in archs:
+        for seed in seeds:
+            base = f"--arch {arch} --seed {seed} {settings_args(arch, tuned)}"
+            out += [f"--kind local --party 0 --k {k} --track-every 100 {base}" for k in (10, 100)]
+            out += [f"--kind consortium --H {h} --k {k} {base}" for h in H_VALUES for k in (10, 100)]
+    return out
+
+
 def cli(argv: list[str]) -> None:
     cmd = argv[0] if argv else ""
     if cmd == "tune":
         print("\n".join(tune_units()))
     elif cmd == "best":
         print(json.dumps(best(argv[1]), indent=2))
+    elif cmd == "followup":
+        with open(argv[1]) as f:
+            print("\n".join(followup_units(json.load(f))))
     elif cmd == "main":
         with open(argv[1]) as f:
             print("\n".join(main_units(json.load(f))))

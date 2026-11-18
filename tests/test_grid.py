@@ -27,3 +27,10 @@ def test_best_picks_the_lowest_mean_validation_loss(tmp_path):
         r = {"args": {"arch": "lstm", "lr": lr}, "val": val}
         (tmp_path / "results" / f"{i}.json").write_text(json.dumps(r))
     assert grid.best(str(tmp_path))["lstm"] == {"lr": 3e-3, "val": 1.95, "trials": 3}
+
+
+def test_followup_is_the_canary_runs_with_tracking():
+    lines = grid.followup_units(TUNED)
+    assert len(lines) == 2 * 3 * (2 + 8)
+    assert sum("--track-every 100" in line for line in lines) == 12
+    assert all("--k 0" not in line for line in lines)

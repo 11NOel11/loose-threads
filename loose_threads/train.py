@@ -57,6 +57,12 @@ def parse_args(argv=None):
     p.add_argument("--data-dir", default=DATA_DIR)
     p.add_argument("--out", required=True)
     p.add_argument("--no-ckpt", action="store_true")
+    p.add_argument(
+        "--track-every",
+        type=int,
+        default=0,
+        help="local canary-party units: score the owner's test loss and the canary every N steps (divides 1000)",
+    )
     p.add_argument("--device", default=None, help="torch device (default: cuda if available, else cpu)")
     p.add_argument("--threads", type=int, default=int(os.environ.get("OMP_NUM_THREADS", "4")))
     return p.parse_args(argv)
@@ -84,6 +90,8 @@ def unit_id(a) -> str:
         parts.append(f"T{a.steps}")
     if a.lr is not None:
         parts.append(f"lr{a.lr:g}")
+    if a.track_every:
+        parts.append(f"trk{a.track_every}")
     return "-".join(parts)
 
 
@@ -181,14 +189,26 @@ def run_torch(a, parties, secret, device):
         else:
             sources = [(t, g, n / sum(sizes)) for t, g, n in zip(train, gens, sizes)]
         opt = new_opt()
-        for start in range(1, a.steps + 1, CURVE_EVERY):
-            n = min(CURVE_EVERY, a.steps - start + 1)
+        chunk = a.track_every or CURVE_EVERY
+        if CURVE_EVERY % chunk:
+            raise ValueError(f"--track-every must divide {CURVE_EVERY}")
+        tracking = a.track_every and a.kind == "local" and a.party == a.canary_party
+        owner_test = to_ids(parties[a.canary_party]["test"], device, codec)
+        track = []
+        for start in range(1, a.steps + 1, chunk):
+            n = min(chunk, a.steps - start + 1)
             train_steps(model, opt, sources, start, n, a.steps, peak)
-            record(start + n - 1)
+            done = start + n - 1
+            if done % CURVE_EVERY == 0 or done == a.steps:
+                record(done)
+            if tracking:  # the owner stopped early at this step: the natural equal-fit control
+                m = canary.measure_torch(model, secret, device, codec.encode)
+                track.append({"step": done, "owner_test": eval_loss(model, owner_test, char_len=char_len), **m})
     else:
         if a.steps % a.H:
             raise ValueError("--steps must be a multiple of --H")
         current = {k: v.clone() for k, v in model.state_dict().items()}
+        rounds = []
         for r in range(a.steps // a.H):
             ends = []
             for i in range(len(parties)):
@@ -200,6 +220,14 @@ def run_torch(a, parties, secret, device):
             if done % CURVE_EVERY == 0 or done == a.steps:
                 model.load_state_dict(current)
                 record(done)
+                if a.k > 0:  # members see every merge: score it, and each member's view of this round
+                    owner_test = to_ids(parties[a.canary_party]["test"], device, codec)
+                    merged_view = {
+                        "owner_test": eval_loss(model, owner_test, char_len=char_len),
+                        **canary.measure_torch(model, secret, device, codec.encode),
+                    }
+                    views = insider_views(a, model, last_start, ends, sizes, parties, secret, device, codec)
+                    rounds.append({"step": done, "merged": merged_view, "insider": views})
         model.load_state_dict(current)
     result = {
         "val": [eval_loss(model, v, char_len=char_len) for v in val],
@@ -209,8 +237,11 @@ def run_torch(a, parties, secret, device):
     }
     if a.kind != "local" or a.party == a.canary_party:
         result["canary"] = canary.measure_torch(model, secret, device, codec.encode)
+    if a.kind in ("local", "pooled") and track:
+        result["track"] = track
     if a.kind == "consortium" and a.k > 0:
-        result["insider"] = insider_views(a, model, last_start, ends, sizes, parties, secret, device, codec)
+        result["rounds"] = rounds
+        result["insider"] = rounds[-1]["insider"]  # the final round, as before
     return model, result
 
 

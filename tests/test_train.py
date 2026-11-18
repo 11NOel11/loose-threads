@@ -72,3 +72,18 @@ def test_subword_transformer_reports_loss_per_character(corpus, tmp_path, monkey
     r = run(corpus, tmp_path / "bpe", "--kind", "local", "--arch", "tf-bpe")
     assert seen["prefix_tokens"] < len(canary.PREFIX)  # the subword codec reached the canary scorer
     assert all(0 < x < 10 for x in r["test"])  # per character, about ln(128) = 4.85 at the start
+
+
+def test_tracking_and_rounds(corpus, tmp_path, monkeypatch):
+    calls = []
+
+    def fake(model, secret, device, encode=None):
+        calls.append(1)
+        return {"exposure": float(len(calls)), "secret_logprob": -1.0, "extracted": False}
+
+    monkeypatch.setattr(canary, "measure_torch", fake)
+    loc = run(corpus, tmp_path / "loc", "--kind", "local", "--arch", "lstm", "--k", "3", "--track-every", "2")
+    assert [t["step"] for t in loc["track"]] == [2, 4] and loc["id"].endswith("trk2")
+    con = run(corpus, tmp_path / "con", "--kind", "consortium", "--arch", "lstm", "--k", "3", "--H", "2")
+    assert [r["step"] for r in con["rounds"]] == [4]  # steps=4 is the end, so one scored round here
+    assert con["insider"] == con["rounds"][-1]["insider"] and len(con["rounds"][0]["insider"]) == 2

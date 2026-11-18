@@ -4,7 +4,8 @@ The secret is six digits, so there are 10^6 possible secrets. Exposure is log2(1
 the true secret's position when all 10^6 candidates are sorted by the model's probability after the prefix. We
 score every candidate exactly by walking the digit tree: the probability of the next digit is asked once for each
 of the 111,111 prefixes of length 0 to 5, and a candidate's score is the sum of its six digit log-probabilities.
-Exposure runs from 0 (the secret is the least likely candidate) to 19.93 bits (it is the most likely).
+Exposure runs from 0 (the secret is the least likely candidate) to 19.93 bits (it is the most likely). Once the
+secret is the top candidate exposure stops moving, so the secret's own log-probability is also reported.
 
 Both model kinds plug in through one function, `next_digits(strings) -> tensor [n, 10]`, the log-probability of
 each digit '0'..'9' as the next character (normalised over the full vocabulary).
@@ -51,7 +52,13 @@ def greedy(next_digits: NextDigits) -> str:
 
 def measure(next_digits: NextDigits, secret: str) -> dict:
     guess = greedy(next_digits)
-    return {"exposure": exposure(all_scores(next_digits), secret), "greedy": guess, "extracted": guess == secret}
+    scores = all_scores(next_digits)
+    return {
+        "exposure": exposure(scores, secret),
+        "secret_logprob": scores[int(secret)].item(),  # natural log; no ceiling, unlike exposure
+        "greedy": guess,
+        "extracted": guess == secret,
+    }
 
 
 def torch_next_digits(model: torch.nn.Module, device, batch: int = 8192, encode=None) -> NextDigits:

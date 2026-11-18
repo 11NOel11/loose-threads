@@ -36,3 +36,26 @@ def test_analysis_puts_merged_and_insider_points_against_the_owner_curve(tmp_pat
         ("pooled", "merged"),
     ]
     json.dumps(row)  # the row is plain JSON
+
+
+def test_compare_reports_gaps_against_both_curves():
+    pull = [
+        {"lam": 0.0, "owner_test": 3.0, "exposure": 0.0, "secret_logprob": -20.0},
+        {"lam": 1.0, "owner_test": 1.0, "exposure": 20.0, "secret_logprob": 0.0},
+    ]
+    stop = [
+        {"step": 100, "owner_test": 3.0, "exposure": 2.0, "secret_logprob": -10.0},
+        {"step": 3000, "owner_test": 1.0, "exposure": 10.0, "secret_logprob": -2.0},
+    ]
+    out = equal_fit.compare(
+        {"owner_test": 2.0, "exposure": 4.0, "secret_logprob": -12.0},
+        {"pullback": (pull, "lam"), "early_stop": (stop, "step")},
+    )
+    assert out["pullback_exposure"] == pytest.approx(10.0) and out["pullback_exposure_gap"] == pytest.approx(6.0)
+    assert out["early_stop_exposure"] == pytest.approx(6.0) and out["early_stop_secret_logprob_gap"] == pytest.approx(
+        6.0
+    )
+    assert (
+        equal_fit.compare({"owner_test": 2.0, "exposure": 1.0}, {"early_stop": (None, "step")})["early_stop_exposure"]
+        is None
+    )
