@@ -107,10 +107,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     p.add_argument("run_dir")
     p.add_argument("--data-dir", default=DATA_DIR)
+    p.add_argument("--out", default=None, help="output file (default: {run_dir}/equal_fit.json)")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     a = p.parse_args(argv)
     rows = analyse(a.run_dir, a.data_dir, torch.device(a.device))
-    with open(os.path.join(a.run_dir, "equal_fit.json"), "w") as f:
+    with open(a.out or os.path.join(a.run_dir, "equal_fit.json"), "w") as f:
         json.dump(rows, f)
     gaps = [pt["below_curve_bits"] for r in rows for pt in r["points"] if pt["below_curve_bits"] is not None]
     if gaps:
