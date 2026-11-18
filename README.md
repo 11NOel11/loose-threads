@@ -64,7 +64,8 @@ uv run python -m loose_threads.grid best runs/tune > tuned.json
 uv run python -m loose_threads.grid main tuned.json > main.txt   # 300 units: 3 seeds of every setting
 uv run python -m loose_threads.run main.txt --out runs/main --gpus 1 --workers 8
 uv run python -m loose_threads.score runs/main      # results table and the pre-registered predictions
-uv run python -m loose_threads.equal_fit runs/main  # merged models against the owner's pull-back curve
+mkdir -p runs/main/reports
+uv run python -m loose_threads.equal_fit runs/main --out runs/main/reports/equal_fit.json
 uv run python -m loose_threads.errors runs/main     # extra loss by party, character class, line position
 uv run python -m loose_threads.generation runs/main # whose style samples copy; canary appearances
 uv run python -m loose_threads.describe             # the data description
