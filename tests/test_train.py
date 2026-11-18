@@ -37,9 +37,11 @@ def test_neural_units_write_results(corpus, tmp_path, monkeypatch, kind):
     monkeypatch.setattr(canary, "measure_torch", lambda model, secret, device: {"exposure": 0.0})
     extra = ["--H", "2"] if kind == "consortium" else []
     r = run(corpus, tmp_path / kind, "--kind", kind, "--arch", "lstm", "--k", "3", *extra)
-    assert len(r["test"]) == 3 and all(0 < x < 10 for x in r["test"])
+    assert len(r["test"]) == len(r["val"]) == 3 and all(0 < x < 10 for x in r["test"] + r["val"])
     assert r["canary"] == {"exposure": 0.0} and len(r["secret"]) == 6 and r["secret"].isdigit()
     assert (tmp_path / kind / "ckpt" / f"{r['id']}.pt").exists()
+    if kind == "consortium":  # the two other members' views of the canary party
+        assert [v["member"] for v in r["insider"]] == [1, 2] and all(0 < v["owner_test"] < 10 for v in r["insider"])
 
 
 def test_consortium_start_is_reproducible_from_the_seed():

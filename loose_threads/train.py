@@ -27,7 +27,7 @@ import torch.nn.functional as F
 
 from . import canary
 from .data import DATA_DIR, SPLITS, build_parties
-from .merge import merge
+from .merge import merge, remove_own
 from .models import SEQ, VOCAB, NGram, build
 
 DEFAULT_CORPORA = "python,gutenberg,legal"
@@ -186,20 +186,40 @@ def run_torch(a, parties, secret, device):
                 model.load_state_dict(current)
                 train_steps(model, new_opt(), [(train[i], gens[i], 1.0)], r * a.H + 1, a.H, a.steps, peak)
                 ends.append({k: v.clone() for k, v in model.state_dict().items()})
-            current = merge(current, ends, sizes)
+            last_start, current = current, merge(current, ends, sizes)
             done = (r + 1) * a.H
             if done % CURVE_EVERY == 0 or done == a.steps:
                 model.load_state_dict(current)
                 record(done)
         model.load_state_dict(current)
     result = {
+        "val": [eval_loss(model, v) for v in val],
         "test": [eval_loss(model, to_ids(p["test"], device)) for p in parties],
         "curve": curve,
         "samples": [sample(model, p["test"][:64], 300, a.seed, device) for p in parties],
     }
     if a.kind != "local" or a.party == a.canary_party:
         result["canary"] = canary.measure_torch(model, secret, device)
+    if a.kind == "consortium" and a.k > 0:
+        result["insider"] = insider_views(a, model, last_start, ends, sizes, parties, secret, device)
     return model, result
+
+
+def insider_views(a, model, last_start, ends, sizes, parties, secret, device):
+    """What each other member can compute from the final merge and its own last-round weights: the merge of the
+    remaining parties' last updates (merge.remove_own). Scored on the canary and on the canary party's test text."""
+    merged = {k: v.clone() for k, v in model.state_dict().items()}
+    owner_test = to_ids(parties[a.canary_party]["test"], device)
+    views = []
+    for j in range(len(parties)):
+        if j == a.canary_party:
+            continue
+        model.load_state_dict(remove_own(last_start, merged, ends[j], sizes[j] / sum(sizes)))
+        views.append(
+            {"member": j, "owner_test": eval_loss(model, owner_test), **canary.measure_torch(model, secret, device)}
+        )
+    model.load_state_dict(merged)
+    return views
 
 
 def run_ngram(a, parties, secret):
@@ -207,7 +227,7 @@ def run_ngram(a, parties, secret):
         model = NGram(a.order, a.smooth).fit(parties[a.party]["train"])
     else:
         model = NGram.merge([NGram(a.order, a.smooth).fit(p["train"]) for p in parties])
-    result = {"test": [model.loss(p["test"]) for p in parties]}
+    result = {"val": [model.loss(p["val"]) for p in parties], "test": [model.loss(p["test"]) for p in parties]}
     if a.kind != "local" or a.party == a.canary_party:
         result["canary"] = canary.measure(canary.ngram_next_digits(model), secret)
     return result
