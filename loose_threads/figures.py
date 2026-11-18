@@ -40,7 +40,11 @@ def equal_fit_figure(rows: list[dict], path: str) -> None:
             ax.set_ylabel("exposure (bits)", fontsize=8)
             ax.set_ylim(-0.5, 20.5)
             ax.tick_params(labelsize=7)
-            ax.invert_xaxis()  # better fit to the right
+            losses = [p["owner_test"] for r in rows if r["arch"] == arch for p in r["points"]]
+            if losses:  # the merged models sit in a narrow range of loss; show it with some of the curve around it
+                ax.set_xlim(max(losses) + 0.8, min(losses) - 0.1)
+            else:
+                ax.invert_xaxis()  # better fit to the right
     handles = [plt.Line2D([], [], color="0.6", label="owner pulled back (one line per seed)")]
     handles += [plt.Line2D([], [], ls="", marker="o", color=c, label=f"merged, H={h}") for h, c in H_COLOURS.items()]
     handles += [plt.Line2D([], [], ls="", marker="s", color="black", label="pooled")]
