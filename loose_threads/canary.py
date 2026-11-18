@@ -61,7 +61,7 @@ def measure(next_digits: NextDigits, secret: str) -> dict:
     }
 
 
-def torch_next_digits(model: torch.nn.Module, device, batch: int = 8192, encode=None) -> NextDigits:
+def torch_next_digits(model: torch.nn.Module, device, batch: int = 2048, encode=None) -> NextDigits:
     """next_digits for a model that maps token ids [n, t] to logits [n, t, vocab].
 
     encode turns text into token ids (default: ASCII codes). It must keep each digit as its own token, so every
