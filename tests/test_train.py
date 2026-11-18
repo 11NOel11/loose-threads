@@ -1,0 +1,54 @@
+import json
+
+import pytest
+import torch
+
+from loose_threads import canary, train
+
+from .test_data import write_corpus
+
+
+@pytest.fixture
+def corpus(tmp_path):
+    (tmp_path / "data").mkdir()
+    return str(write_corpus(tmp_path / "data", names=("a", "b", "c"), lines=300))
+
+
+def run(corpus, out, *args):
+    train.main([*args, "--corpora", "a,b,c", "--data-dir", corpus, "--out", str(out), "--steps", "4", "--threads", "1"])
+    (path,) = (out / "results").glob("*.json")
+    return json.loads(path.read_text())
+
+
+def test_unit_ids_name_every_setting():
+    a = train.parse_args(["--kind", "consortium", "--arch", "tf", "--H", "10", "--k", "100", "--out", "x"])
+    assert train.unit_id(a) == "consortium-tf-s0-k100-H10"
+    a = train.parse_args(["--kind", "local", "--arch", "lstm", "--party", "2", "--small", "2", "--out", "x"])
+    assert train.unit_id(a) == "local-lstm-s0-k0-p2-small2"
+
+
+def test_lr_schedule_warms_up_and_decays():
+    assert train.lr_at(1, 3000, 1.0) == pytest.approx(0.01)
+    assert train.lr_at(100, 3000, 1.0) > train.lr_at(2000, 3000, 1.0) > train.lr_at(3000, 3000, 1.0) > 0
+
+
+@pytest.mark.parametrize("kind", ["local", "pooled", "consortium"])
+def test_neural_units_write_results(corpus, tmp_path, monkeypatch, kind):
+    monkeypatch.setattr(canary, "measure_torch", lambda model, secret, device: {"exposure": 0.0})
+    extra = ["--H", "2"] if kind == "consortium" else []
+    r = run(corpus, tmp_path / kind, "--kind", kind, "--arch", "lstm", "--k", "3", *extra)
+    assert len(r["test"]) == 3 and all(0 < x < 10 for x in r["test"])
+    assert r["canary"] == {"exposure": 0.0} and len(r["secret"]) == 6 and r["secret"].isdigit()
+    assert (tmp_path / kind / "ckpt" / f"{r['id']}.pt").exists()
+
+
+def test_consortium_start_is_reproducible_from_the_seed():
+    a, b = train.initial_model("tf", 5, "cpu"), train.initial_model("tf", 5, "cpu")
+    assert all(torch.equal(a.state_dict()[k], b.state_dict()[k]) for k in a.state_dict())
+
+
+def test_ngram_units_and_exact_merge(corpus, tmp_path):
+    r = run(corpus, tmp_path / "ng", "--kind", "pooled", "--arch", "ngram", "--k", "20", "--order", "6")
+    assert r["canary"]["extracted"] and r["canary"]["exposure"] > 19
+    with pytest.raises(SystemExit):
+        train.main(["--kind", "consortium", "--arch", "ngram", "--out", str(tmp_path)])
