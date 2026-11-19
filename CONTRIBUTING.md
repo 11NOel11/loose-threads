@@ -16,7 +16,7 @@ is organised. If you use an AI assistant, point it at both files; you are respon
 4. **Noel approves before the merge** when the PR:
    - deletes or rewrites code someone else wrote, including when you resolve a merge conflict by dropping their version;
    - changes `docs/PREREGISTRATION.md`, `docs/RESULTS_*.md`, this file, or `.github/`.
-   GitHub requests her review automatically for the files above (`.github/CODEOWNERS`). For the first case, tick the box
+   GitHub requests Noel's review automatically for the files above (`.github/CODEOWNERS`). For the first case, tick the box
    in the PR template and tag `@11NOel11`.
 5. **Merge with "Create a merge commit".** Squash and rebase merges are switched off, so everyone's commits stay in
    the history. The branch is deleted after the merge.
