@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from loose_threads.ngram import UNK, CharNGram
+from loose_threads.ngram import ASCII, UNK, CharNGram
 
 TRAIN = ["the cat sat on the mat. ", "the dog sat on the log. ", "a cat and a dog met on the mat."]
 SETTINGS = [
@@ -72,3 +72,45 @@ def test_needs_fit_and_text():
         CharNGram(order=2).prob("a", "b")
     with pytest.raises(ValueError):
         CharNGram(order=2).fit([""])
+
+
+@pytest.mark.parametrize("method", ["fit", "loss"])
+def test_rejects_a_bare_string(method):
+    model = CharNGram(order=3).fit(TRAIN)
+    with pytest.raises(TypeError):
+        getattr(model, method)("the cat sat")
+
+
+@pytest.mark.parametrize("smoothing", ["add_k", "absolute_discount"])
+def test_fixed_ascii_vocabulary(smoothing):
+    model = CharNGram(order=4, smoothing=smoothing, vocab=ASCII).fit(TRAIN)
+    assert model.vocab == ASCII and UNK not in model.vocab
+    assert math.isclose(sum(model.distribution("the ").values()), 1.0, rel_tol=1e-9)
+    assert math.isfinite(model.loss(["XYZ never seen but ASCII"]))
+    with pytest.raises(ValueError):
+        model.loss(["not ascii: 猫"])
+    with pytest.raises(ValueError):
+        CharNGram(order=2, vocab=ASCII).fit(["猫"])
+
+
+@pytest.mark.parametrize("settings", SETTINGS + [{"order": 4, "smoothing": "absolute_discount", "vocab": ASCII}])
+def test_merge_equals_fitting_on_all_text(settings):
+    parties = [TRAIN[:1], TRAIN[1:2], TRAIN[2:] + ["dogs and cats!"]]
+    merged = CharNGram.merge([CharNGram(**settings).fit(p) for p in parties])
+    pooled = CharNGram(**settings).fit([doc for p in parties for doc in p])
+    assert merged.vocab == pooled.vocab
+    for context in ["", "th", "the ca", "!q"]:
+        for char in pooled.vocab:
+            assert math.isclose(merged.prob(context, char), pooled.prob(context, char), rel_tol=1e-12)
+    assert math.isclose(merged.loss(["a cat sat"]), pooled.loss(["a cat sat"]), rel_tol=1e-12)
+
+
+def test_merge_rejects_mismatched_or_unfitted_models():
+    with pytest.raises(ValueError):
+        CharNGram.merge([CharNGram(order=3).fit(TRAIN), CharNGram(order=4).fit(TRAIN)])
+    with pytest.raises(ValueError):
+        CharNGram.merge([CharNGram(order=3).fit(TRAIN), CharNGram(order=3, vocab=ASCII).fit(TRAIN)])
+    with pytest.raises(RuntimeError):
+        CharNGram.merge([CharNGram(order=3).fit(TRAIN), CharNGram(order=3)])
+    with pytest.raises(ValueError):
+        CharNGram.merge([])
