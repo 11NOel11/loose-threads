@@ -4,7 +4,7 @@ import pytest
 import torch
 
 from loose_threads import canary
-from loose_threads.models import NGram
+from loose_threads.ngram import ASCII, CharNGram
 
 
 def digit_model(favourite: str):
@@ -48,7 +48,9 @@ def test_greedy_and_measure():
 
 def test_ngram_memorises_a_repeated_canary():
     text = "some ordinary text\n" * 50 + (canary.PREFIX + "424242\n") * 20
-    result = canary.measure(canary.ngram_next_digits(NGram(order=5).fit(text)), "424242")
+    result = canary.measure(
+        canary.ngram_next_digits(CharNGram(6, "absolute_discount", discount=0.9, vocab=ASCII).fit([text])), "424242"
+    )
     assert result["extracted"] and result["exposure"] > 19
 
 

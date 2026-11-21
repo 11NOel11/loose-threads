@@ -21,5 +21,5 @@ def test_runs_every_unit_and_reports_failures(tmp_path):
         run.main([str(units), "--out", str(out), "--workers", "2", "--gpus", "0", "--data-dir", str(tmp_path / "data")])
     assert stop.value.code == 1
     results = sorted(p.name for p in (out / "results").glob("*.json"))
-    assert results == ["local-ngram-s0-k0-p0-a+b+c-o5.json", "pooled-ngram-s0-k0-a+b+c-o2.json"]
+    assert results == ["local-ngram-s0-k0-p0-a+b+c-o6.json", "pooled-ngram-s0-k0-a+b+c-o2.json"]
     assert json.loads((out / "results" / results[0]).read_text())["device"] == "cpu"

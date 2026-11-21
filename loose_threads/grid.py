@@ -28,12 +28,12 @@ K_VALUES = [0, 10, 100]
 SMALL = 2  # the party cut to a tenth in the unequal-size setting
 SEEDS = [0, 1, 2]
 LRS = [float(f"{x:.3g}") for x in np.geomspace(1e-4, 1e-2, 20)]
-NGRAM_TRIALS = [(order, smooth) for order in range(1, 11) for smooth in (0.001, 0.01)]
+NGRAM_TRIALS = [(order, d) for order in range(3, 9) for d in (0.5, 0.75, 0.9, 1.0)]  # the grid of #45
 
 
 def tune_units() -> list[str]:
     out = [f"--kind pooled --arch {arch} --lr {lr:g} --no-ckpt" for arch in ("lstm", "tf", "tf-bpe") for lr in LRS]
-    out += [f"--kind pooled --arch ngram --order {o} --smooth {s:g}" for o, s in NGRAM_TRIALS]
+    out += [f"--kind pooled --arch ngram --order {o} --discount {d:g}" for o, d in NGRAM_TRIALS]
     return out
 
 
@@ -44,7 +44,7 @@ def best(run_dir: str) -> dict:
         with open(path) as f:
             r = json.load(f)
         a = r["args"]
-        setting = {"lr": a["lr"]} if a["arch"] != "ngram" else {"order": a["order"], "smooth": a["smooth"]}
+        setting = {"lr": a["lr"]} if a["arch"] != "ngram" else {"order": a["order"], "discount": a["discount"]}
         trials.setdefault(a["arch"], []).append((statistics.mean(r["val"]), setting))
     return {
         arch: {**min(ts, key=lambda t: t[0])[1], "val": min(ts, key=lambda t: t[0])[0], "trials": len(ts)}
@@ -54,7 +54,7 @@ def best(run_dir: str) -> dict:
 
 def settings_args(arch: str, tuned: dict) -> str:
     t = tuned[arch]
-    return f"--order {t['order']} --smooth {t['smooth']:g}" if arch == "ngram" else f"--lr {t['lr']:g}"
+    return f"--order {t['order']} --discount {t['discount']:g}" if arch == "ngram" else f"--lr {t['lr']:g}"
 
 
 def main_units(tuned: dict, archs=("lstm", "tf", "tf-bpe", "ngram"), seeds=SEEDS) -> list[str]:
