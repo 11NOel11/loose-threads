@@ -1,6 +1,7 @@
 """Whose style does a model's sampled text copy, and does the canary show up in it?
 
-Every neural unit stores three samples of 300 characters, one prompted with the start of each party's test text.
+Every neural unit stores three samples of 300 tokens (300 characters; about 460 for the subword model), one prompted
+with the start of each party's test text. A model trained on one party alone is scored only on its own party's prompt.
 Each sample is attributed to the party whose own 5-gram model (fitted on that party's training text) gives it the
 highest likelihood. A merged model that serves every party well should continue each prompt in that prompt's style.
 
@@ -52,6 +53,8 @@ def analyse(run_dir: str, data_dir: str) -> dict:
         a = r["args"]
         cell = table[(a["arch"], unit_label(a))]
         for prompt_party, s in enumerate(r["samples"]):
+            if a["kind"] == "local" and prompt_party != a["party"]:
+                continue  # that model never saw the other parties' text
             cell["samples"] += 1
             cell["own_style"] += attribute(s, models) == prompt_party
             cell["canary_text"] += CANARY_TEMPLATE.strip() in s

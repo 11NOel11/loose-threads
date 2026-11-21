@@ -22,7 +22,7 @@ def test_analysis_puts_merged_and_insider_points_against_the_owner_curve(tmp_pat
     (tmp_path / "data").mkdir()
     data = str(write_corpus(tmp_path / "data", names=("a", "b", "c"), lines=300))
     fake = {"exposure": 3.0, "greedy": "000000", "extracted": False}
-    monkeypatch.setattr(canary, "measure_torch", lambda model, secret, device: dict(fake))
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: dict(fake))
     common = ["--arch", "lstm", "--k", "3", "--corpora", "a,b,c", "--data-dir", data, "--steps", "4"]
     for kind in (["--kind", "local"], ["--kind", "pooled"], ["--kind", "consortium", "--H", "2"]):
         train.main([*kind, *common, "--out", str(tmp_path / "run"), "--threads", "1"])
@@ -36,3 +36,39 @@ def test_analysis_puts_merged_and_insider_points_against_the_owner_curve(tmp_pat
         ("pooled", "merged"),
     ]
     json.dumps(row)  # the row is plain JSON
+
+
+def test_compare_reports_gaps_against_both_curves():
+    pull = [
+        {"lam": 0.0, "owner_test": 3.0, "exposure": 0.0, "secret_logprob": -20.0},
+        {"lam": 1.0, "owner_test": 1.0, "exposure": 20.0, "secret_logprob": 0.0},
+    ]
+    stop = [
+        {"step": 100, "owner_test": 3.0, "exposure": 2.0, "secret_logprob": -10.0},
+        {"step": 3000, "owner_test": 1.0, "exposure": 10.0, "secret_logprob": -2.0},
+    ]
+    out = equal_fit.compare(
+        {"owner_test": 2.0, "exposure": 4.0, "secret_logprob": -12.0},
+        {"pullback": (pull, "lam"), "early_stop": (stop, "step")},
+    )
+    assert out["pullback_exposure"] == pytest.approx(10.0) and out["pullback_exposure_gap"] == pytest.approx(6.0)
+    assert out["early_stop_exposure"] == pytest.approx(6.0) and out["early_stop_secret_logprob_gap"] == pytest.approx(
+        6.0
+    )
+    assert (
+        equal_fit.compare({"owner_test": 2.0, "exposure": 1.0}, {"early_stop": (None, "step")})["early_stop_exposure"]
+        is None
+    )
+
+
+def test_owner_with_early_stopping_wins_over_a_duplicate(tmp_path, monkeypatch):
+    (tmp_path / "data").mkdir()
+    data = str(write_corpus(tmp_path / "data", names=("a", "b", "c"), lines=300))
+    fake = {"exposure": 3.0, "secret_logprob": -5.0, "greedy": "000000", "extracted": False}
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: dict(fake))
+    common = ["--arch", "lstm", "--k", "3", "--corpora", "a,b,c", "--data-dir", data, "--steps", "4"]
+    out = ["--out", str(tmp_path / "run"), "--threads", "1"]
+    for extra in (["--kind", "local"], ["--kind", "local", "--track-every", "2"], ["--kind", "pooled"]):
+        train.main([*extra, *common, *out])
+    (row,) = equal_fit.analyse(str(tmp_path / "run"), data, "cpu")
+    assert [t["step"] for t in row["early_stop"]] == [2, 4]

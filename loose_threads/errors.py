@@ -19,7 +19,7 @@ import torch
 import torch.nn.functional as F
 
 from .data import DATA_DIR, load_split
-from .models import SEQ, VOCAB
+from .models import SEQ
 from .train import initial_model, to_ids
 
 CLASS_NAMES = ["letter", "digit", "space", "newline", "other"]
@@ -45,7 +45,8 @@ def char_losses(model, data: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         s = torch.tensor(starts[i : i + 256], device=data.device)
         offs = torch.arange(SEQ, device=data.device)
         x, y = data[s[:, None] + offs], data[s[:, None] + offs + 1]
-        losses.append(F.cross_entropy(model(x).reshape(-1, VOCAB), y.reshape(-1), reduction="none").cpu())
+        logits = model(x)
+        losses.append(F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1), reduction="none").cpu())
         index.append((s[:, None] + offs + 1).reshape(-1).cpu())
     return torch.cat(losses), torch.cat(index)
 
@@ -67,7 +68,7 @@ def analyse(run_dir: str, data_dir: str, device) -> dict:
         with open(path) as f:
             r = json.load(f)
         a = r["args"]
-        if a["arch"] != "ngram" and a["k"] == 0 and a["small"] < 0 and not a["mixed"] and a["kind"] != "local":
+        if a["arch"] in ("lstm", "tf") and a["k"] == 0 and a["small"] < 0 and not a["mixed"] and a["kind"] != "local":
             results.append(r)
     corpora = results[0]["corpora"]
     texts = [load_split(c, "test", data_dir) for c in corpora]

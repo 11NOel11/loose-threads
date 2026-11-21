@@ -36,7 +36,7 @@ flowchart LR
 | | |
 |---|---|
 | Parties | Python standard-library source, Project Gutenberg books, US court opinions (about 2M characters each) |
-| Models | n-gram, LSTM, small transformer; all trained from scratch on characters |
+| Models | n-gram, LSTM, small transformer, all trained from scratch on characters; the transformer also on a small shared subword vocabulary |
 | Averaging | Weighted by data size, every H = 10, 50, 200 or 500 local steps |
 | Compared with | Each party alone; one pooled model on all text; a mixed control where the texts are shuffled across parties |
 | Leakage test | A made-up line ("the secret code is" plus six digits) planted several times in one party's text; exposure in bits (as defined in The Secret Sharer) and whether greedy decoding recovers the secret |
@@ -52,10 +52,41 @@ flowchart LR
 Live status is on the [project board](https://github.com/users/11NOel11/projects/1) and in the [issues](https://github.com/11NOel11/loose-threads/issues).
 
 ## Reproduce
-Added with the first code pull requests.
+Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). Every step writes files; numbers in the report come from them.
+```bash
+uv sync                                             # torch, numpy, pytest, ruff
+uv run pytest -q                                    # tests on tiny synthetic data (no download)
+uv run --python 3.11.15 python -I scripts/fetch_data.py   # party texts + data/PROVENANCE.json (sha256 per file)
+uv run python -m loose_threads.bpe                  # the shared subword vocabulary, data/bpe.json
+uv run python -m loose_threads.grid tune > tune.txt # 20 tuning trials per model
+uv run python -m loose_threads.run tune.txt --out runs/tune --gpus 1 --workers 8
+uv run python -m loose_threads.grid best runs/tune > tuned.json
+uv run python -m loose_threads.grid main tuned.json > main.txt   # 300 units: 3 seeds of every setting
+uv run python -m loose_threads.run main.txt --out runs/main --gpus 1 --workers 8
+uv run python -m loose_threads.score runs/main      # results table and the pre-registered predictions
+mkdir -p runs/main/reports
+uv run python -m loose_threads.equal_fit runs/main --out runs/main/reports/equal_fit.json
+uv run python -m loose_threads.errors runs/main     # extra loss by party, character class, line position
+uv run python -m loose_threads.generation runs/main # whose style samples copy; canary appearances
+uv run python -m loose_threads.describe             # the data description
+uv run --group plots python -m loose_threads.figures runs/main/reports
+```
+The Python party is the standard library of the interpreter that runs `fetch_data.py`; our copy came from Python
+3.11.15, so use that version to rebuild identical files (the sha256 values in `PROVENANCE.json` check this).
+`run` resumes: finished units are skipped. `--gpus 0` runs on the CPU (slow: the grid is about 1,000 CPU-hours).
 
 ## Repository layout
-Added with the first code pull requests.
+| Path | What |
+|---|---|
+| `loose_threads/data.py` | Loading the splits, planting canaries, the mixed re-split |
+| `loose_threads/models.py`, `bpe.py` | n-gram, LSTM, transformer; the character codec and the shared subword vocabulary |
+| `loose_threads/train.py` | One unit: a party alone, the pooled model, or the consortium (merge every H steps) |
+| `loose_threads/merge.py` | Weight arithmetic: merging, pulling a model back towards its start, removing one's own update |
+| `loose_threads/canary.py` | Exact exposure over all 10^6 secrets, and greedy extraction |
+| `loose_threads/grid.py`, `run.py` | Tuning and main unit lists; running a list over a machine's GPUs |
+| `loose_threads/score.py`, `equal_fit.py`, `errors.py`, `generation.py`, `describe.py`, `figures.py` | Analyses and figures |
+| `scripts/fetch_data.py` | Builds the party texts from their public sources |
+| `tests/` | One test file per module, on tiny synthetic data |
 
 ## How we work
 Every change goes through a pull request; tasks and open questions are issues with their dependencies linked.

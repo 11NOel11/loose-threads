@@ -42,28 +42,53 @@ def plain(r: dict) -> bool:
     return r["args"]["small"] < 0 and not r["args"]["mixed"]
 
 
-def curve_exposure_at(curve: list[dict], loss: float) -> float | None:
-    """Exposure on the pull-back curve where the owner's test loss equals `loss` (linear between curve points).
+def curve_value_at(curve: list[dict], loss: float, key: str = "exposure", order: str = "lam") -> float | None:
+    """`key` on a curve where the owner's test loss equals `loss` (linear between neighbouring points).
 
-    The curve is walked from lam=1 towards lam=0 and the first segment that brackets `loss` is used; None if the
-    curve never reaches that loss.
+    The curve is walked from its best-fitted end (largest `order`: lam=1, or the last training step) and the first
+    segment that brackets `loss` is used; None if the curve never reaches that loss or lacks the key.
     """
-    pts = sorted(curve, key=lambda p: -p["lam"])
+    pts = sorted(curve, key=lambda p: -p[order])
     for hi, lo in itertools.pairwise(pts):
         a, b = hi["owner_test"], lo["owner_test"]
         if min(a, b) <= loss <= max(a, b):
+            if hi.get(key) is None or lo.get(key) is None:
+                return None
             t = 0.0 if a == b else (loss - a) / (b - a)
-            return hi["exposure"] + t * (lo["exposure"] - hi["exposure"])
+            return hi[key] + t * (lo[key] - hi[key])
     return None
 
 
+def curve_exposure_at(curve: list[dict], loss: float) -> float | None:
+    return curve_value_at(curve, loss)
+
+
+def compare(point: dict, curves: dict) -> dict:
+    """The curves' exposure and secret log-probability at the point's owner test loss, and the gaps to the point
+    (positive gap: the point leaks less than the curve at the same fit)."""
+    out = {}
+    for name, (curve, order) in curves.items():
+        for key in ("exposure", "secret_logprob"):
+            at = curve_value_at(curve, point["owner_test"], key, order) if curve else None
+            out[f"{name}_{key}"] = at
+            mine = point.get(key)
+            out[f"{name}_{key}_gap"] = None if at is None or mine is None else at - mine
+    return out
+
+
 def analyse(run_dir: str, data_dir: str, device) -> list[dict]:
-    results = [r for r in load_results(run_dir) if r["args"]["arch"] != "ngram" and r["args"]["k"] > 0 and plain(r)]
+    char_archs = ("lstm", "tf")  # the subword model needs its own codec; it is left out of this analysis
+    results = [r for r in load_results(run_dir) if r["args"]["arch"] in char_archs and r["args"]["k"] > 0 and plain(r)]
+    owners = {}  # one owner per (arch, seed, k); a run scored every N steps (early stopping) wins
+    for r in results:
+        a = r["args"]
+        if a["kind"] == "local" and a["party"] == a["canary_party"]:
+            key = (a["arch"], a["seed"], a["k"])
+            if key not in owners or "track" in r:
+                owners[key] = r
     rows = []
-    for owner in (r for r in results if r["args"]["kind"] == "local"):
+    for owner in owners.values():
         a = owner["args"]
-        if a["party"] != a["canary_party"]:
-            continue
         arch, seed, k, cp = a["arch"], a["seed"], a["k"], a["canary_party"]
         start = initial_model(arch, seed, device)
         start_state = {n: v.clone() for n, v in start.state_dict().items()}
@@ -74,6 +99,7 @@ def analyse(run_dir: str, data_dir: str, device) -> list[dict]:
             start.load_state_dict(pull_back(start_state, owner_state, lam))
             m = canary.measure_torch(start, owner["secret"], device)
             curve.append({"lam": lam, "owner_test": eval_loss(start, test), **m})
+        curves = {"pullback": (curve, "lam"), "early_stop": (owner.get("track"), "step")}
         points = []
         for r in results:
             b = r["args"]
@@ -82,23 +108,30 @@ def analyse(run_dir: str, data_dir: str, device) -> list[dict]:
                 continue
             merged = initial_model(arch, seed, device)  # rescored here so every point uses the same exact scorer
             merged.load_state_dict(torch.load(os.path.join(run_dir, "ckpt", r["id"] + ".pt"), map_location=device))
-            views = [("merged", eval_loss(merged, test), canary.measure_torch(merged, owner["secret"], device))]
-            views += [(f"insider{v['member']}", v["owner_test"], v) for v in r.get("insider", [])]
-            for view, loss, c in views:
-                at = curve_exposure_at(curve, loss)
-                points.append(
-                    {
-                        "kind": b["kind"],
-                        "H": b["H"] if b["kind"] == "consortium" else None,
-                        "view": view,
-                        "owner_test": loss,
-                        "exposure": c["exposure"],
-                        "extracted": c["extracted"],
-                        "curve_exposure_at_same_loss": at,
-                        "below_curve_bits": None if at is None else at - c["exposure"],
-                    }
-                )
-        rows.append({"arch": arch, "seed": seed, "k": k, "curve": curve, "points": points})
+            final = {"owner_test": eval_loss(merged, test), **canary.measure_torch(merged, owner["secret"], device)}
+            views = [("merged", b["steps"], final)]
+            views += [(f"insider{v['member']}", b["steps"], v) for v in r.get("insider", [])]
+            for rnd in r.get("rounds", [])[:-1]:  # earlier merges, which every member also received
+                views.append(("merged", rnd["step"], rnd["merged"]))
+                views += [(f"insider{v['member']}", rnd["step"], v) for v in rnd["insider"]]
+            for view, step, c in views:
+                pt = {
+                    "kind": b["kind"],
+                    "H": b["H"] if b["kind"] == "consortium" else None,
+                    "view": view,
+                    "step": step,
+                    "owner_test": c["owner_test"],
+                    "exposure": c["exposure"],
+                    "secret_logprob": c.get("secret_logprob"),
+                    "extracted": c["extracted"],
+                }
+                pt.update(compare(pt, curves))
+                pt["curve_exposure_at_same_loss"] = pt["pullback_exposure"]  # names used by earlier reports
+                pt["below_curve_bits"] = pt["pullback_exposure_gap"]
+                points.append(pt)
+        rows.append(
+            {"arch": arch, "seed": seed, "k": k, "curve": curve, "early_stop": owner.get("track"), "points": points}
+        )
         print(f"{arch} s{seed} k{k}: {len(points)} points", flush=True)
     return rows
 
@@ -113,11 +146,14 @@ def main(argv=None):
     rows = analyse(a.run_dir, a.data_dir, torch.device(a.device))
     with open(a.out or os.path.join(a.run_dir, "equal_fit.json"), "w") as f:
         json.dump(rows, f)
-    gaps = [pt["below_curve_bits"] for r in rows for pt in r["points"] if pt["below_curve_bits"] is not None]
-    if gaps:
-        print(
-            f"{len(gaps)} points; bits below the curve: median {np.median(gaps):.2f}, range {min(gaps):.2f} to {max(gaps):.2f}"
-        )
+    for curve in ("pullback", "early_stop"):  # how many points each curve reaches: the rest have no equal-fit match
+        pts = [p for r in rows for p in r["points"] if p["view"] == "merged" and p["kind"] == "consortium"]
+        gaps = [p[f"{curve}_exposure_gap"] for p in pts if p[f"{curve}_exposure_gap"] is not None]
+        if gaps:
+            print(
+                f"{curve}: {len(gaps)} of {len(pts)} merged consortium points reachable; exposure gap median "
+                f"{np.median(gaps):.2f} bits, range {min(gaps):.2f} to {max(gaps):.2f}"
+            )
 
 
 if __name__ == "__main__":
