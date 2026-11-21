@@ -134,3 +134,18 @@ def test_keep_opt_is_refused_where_there_is_no_reset(tmp_path):
     for kind, arch in [("local", "lstm"), ("pooled", "lstm"), ("pooled", "ngram")]:
         with pytest.raises(SystemExit):
             train.main(["--kind", kind, "--arch", arch, "--keep-opt", "--out", str(tmp_path)])
+
+
+def test_track_every_covers_pooled_and_consortium_units(corpus, tmp_path, monkeypatch):
+    def fake(model, secret, device, encode=None):
+        return {"exposure": 1.0, "secret_logprob": -1.0, "extracted": False}
+
+    monkeypatch.setattr(canary, "measure_torch", fake)
+    common = ("--arch", "lstm", "--k", "3", "--no-ckpt", "--track-every", "2")
+    pooled = run(corpus, tmp_path / "pooled", "--kind", "pooled", *common)
+    assert [t["step"] for t in pooled["track"]] == [2, 4] and all(0 < t["owner_test"] < 10 for t in pooled["track"])
+    con = run(corpus, tmp_path / "con", "--kind", "consortium", "--H", "1", *common)
+    assert [r["step"] for r in con["rounds"]] == [2, 4]  # every 2 steps, not only at 1000 and the end
+    assert all(0 < r["merged"]["owner_test"] < 10 and len(r["insider"]) == 2 for r in con["rounds"])
+    with pytest.raises(ValueError):  # merges exist only at round ends, so N must be a multiple of H
+        run(corpus, tmp_path / "bad", "--kind", "consortium", "--H", "4", *common)
