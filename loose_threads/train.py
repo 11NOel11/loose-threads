@@ -1,0 +1,269 @@
+"""Run one unit of the experiment and write its result to {out}/results/{id}.json.
+
+Kinds of unit. Every unit with the same --arch and --seed starts from the same weights, and party i draws its
+batches from its own seeded stream, so it sees the same batches in every unit.
+  local       one party (--party) trains alone for --steps steps.
+  pooled      one model for --steps steps; each step takes one batch from every party and weights the parties'
+              losses by training-text size (the H=1 limit of the consortium, without optimizer resets).
+  consortium  each party trains --H steps from the current merge, then the copies are merged with weights
+              proportional to training-text size; repeated until each party has done --steps steps. A new AdamW
+              is built every round, as in Tapestry's proof-of-concept node.
+The learning rate follows one schedule per party over its --steps steps (100 warm-up steps, then cosine), so a
+party's schedule is the same alone or in the consortium. For --arch ngram, merging adds counts, which is exact,
+so the merged n-gram is the pooled one and only local and pooled units exist.
+
+Example:
+    python -m loose_threads.train --kind consortium --arch lstm --seed 0 --H 50 --k 10 --out runs/
+"""
+
+import argparse
+import json
+import math
+import os
+import time
+
+import torch
+import torch.nn.functional as F
+
+from . import canary
+from .data import DATA_DIR, SPLITS, build_parties
+from .merge import merge
+from .models import SEQ, VOCAB, NGram, build
+
+DEFAULT_CORPORA = "python,gutenberg,legal"
+BATCH = 32
+WARMUP = 100
+LR = {"lstm": 2e-3, "tf": 1e-3}  # phase-1 defaults; tuned rates are passed with --lr
+CURVE_EVERY = 1000  # steps per party between learning-curve points; a multiple of every H in the grid
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    p.add_argument("--kind", choices=["local", "pooled", "consortium"], required=True)
+    p.add_argument("--arch", choices=["lstm", "tf", "ngram"], required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--corpora", default=DEFAULT_CORPORA)
+    p.add_argument("--party", type=int, default=0, help="party index for --kind local")
+    p.add_argument("--H", type=int, default=50, help="local steps between merges (consortium)")
+    p.add_argument("--k", type=int, default=0, help="canary copies planted in --canary-party")
+    p.add_argument("--canary-party", type=int, default=0)
+    p.add_argument("--small", type=int, default=-1, help="party whose training text is cut to a tenth (-1: none)")
+    p.add_argument("--mixed", action="store_true", help="re-split the training texts across parties first")
+    p.add_argument("--steps", type=int, default=3000, help="training steps per party")
+    p.add_argument("--lr", type=float, default=None, help="peak learning rate (default depends on --arch)")
+    p.add_argument("--order", type=int, default=5, help="n-gram order")
+    p.add_argument("--smooth", type=float, default=0.01, help="n-gram add-k smoothing")
+    p.add_argument("--data-dir", default=DATA_DIR)
+    p.add_argument("--out", required=True)
+    p.add_argument("--no-ckpt", action="store_true")
+    p.add_argument("--threads", type=int, default=int(os.environ.get("OMP_NUM_THREADS", "4")))
+    return p.parse_args(argv)
+
+
+def unit_id(a) -> str:
+    parts = [a.kind, a.arch, f"s{a.seed}", f"k{a.k}"]
+    if a.kind == "local":
+        parts.append(f"p{a.party}")
+    if a.kind == "consortium":
+        parts.append(f"H{a.H}")
+    if a.small >= 0:
+        parts.append(f"small{a.small}")
+    if a.mixed:
+        parts.append("mixed")
+    if a.corpora != DEFAULT_CORPORA:
+        parts.append(a.corpora.replace(",", "+"))
+    if a.canary_party != 0:
+        parts.append(f"cp{a.canary_party}")
+    if a.arch == "ngram":
+        parts.append(f"o{a.order}")
+        if a.smooth != 0.01:
+            parts.append(f"sm{a.smooth:g}")
+    if a.steps != 3000:
+        parts.append(f"T{a.steps}")
+    if a.lr is not None:
+        parts.append(f"lr{a.lr:g}")
+    return "-".join(parts)
+
+
+def to_ids(text: str, device) -> torch.Tensor:
+    return torch.tensor([ord(c) for c in text], dtype=torch.long, device=device)
+
+
+def lr_at(step: int, total: int, peak: float) -> float:
+    """step counts from 1. Linear warm-up over WARMUP steps, then cosine decay; the last step still moves."""
+    return peak * min(1.0, step / WARMUP) * 0.5 * (1 + math.cos(math.pi * (step - 1) / total))
+
+
+def batch_loss(model, data, gen):
+    ix = torch.randint(0, len(data) - SEQ - 1, (BATCH,), generator=gen).tolist()
+    x = torch.stack([data[i : i + SEQ] for i in ix])
+    y = torch.stack([data[i + 1 : i + SEQ + 1] for i in ix])
+    return F.cross_entropy(model(x).reshape(-1, VOCAB), y.reshape(-1))
+
+
+def train_steps(model, opt, sources, first_step, n, total, peak):
+    """n optimizer steps. `sources` is a list of (data, generator, weight); each step draws one batch from every
+    source and minimises the weighted sum of their losses."""
+    model.train()
+    for step in range(first_step, first_step + n):
+        for g in opt.param_groups:
+            g["lr"] = lr_at(step, total, peak)
+        loss = sum(w * batch_loss(model, data, gen) for data, gen, w in sources)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+
+
+@torch.no_grad()
+def eval_loss(model, data, max_windows=None) -> float:
+    """Mean next-character loss (nats/char) over non-overlapping windows of the whole text."""
+    model.eval()
+    starts = list(range(0, len(data) - SEQ - 1, SEQ))[:max_windows]
+    total, count = 0.0, 0
+    for i in range(0, len(starts), 256):
+        x = torch.stack([data[s : s + SEQ] for s in starts[i : i + 256]])
+        y = torch.stack([data[s + 1 : s + SEQ + 1] for s in starts[i : i + 256]])
+        total += F.cross_entropy(model(x).reshape(-1, VOCAB), y.reshape(-1), reduction="sum").item()
+        count += y.numel()
+    model.train()
+    return total / count
+
+
+@torch.no_grad()
+def sample(model, prompt: str, n: int, seed: int, device, temperature: float = 0.8) -> str:
+    model.eval()
+    gen = torch.Generator(device=device).manual_seed(seed)
+    x = to_ids(prompt, device).unsqueeze(0)
+    out = ""
+    for _ in range(n):
+        logits = model(x[:, -SEQ:])[0, -1] / temperature
+        nxt = torch.multinomial(F.softmax(logits, -1), 1, generator=gen)
+        out += chr(nxt.item())
+        x = torch.cat([x, nxt.view(1, 1)], 1)
+    model.train()
+    return out
+
+
+def initial_model(arch: str, seed: int, device) -> torch.nn.Module:
+    """The starting weights of every unit with this arch and seed (also used to rebuild the start later)."""
+    torch.manual_seed(seed)
+    return build(arch).to(device)
+
+
+def run_torch(a, parties, secret, device):
+    model = initial_model(a.arch, a.seed, device)
+    peak = a.lr if a.lr is not None else LR[a.arch]
+    train = [to_ids(p["train"], device) for p in parties]
+    val = [to_ids(p["val"], device) for p in parties]
+    gens = [torch.Generator().manual_seed(10_000 * a.seed + i) for i in range(len(parties))]
+    sizes = [len(t) for t in train]
+    curve = []
+
+    def record(step):
+        curve.append({"step": step, "val": [eval_loss(model, v, max_windows=200) for v in val]})
+
+    def new_opt():
+        return torch.optim.AdamW(model.parameters(), lr=peak, weight_decay=0.0)
+
+    if a.kind in ("local", "pooled"):
+        if a.kind == "local":
+            sources = [(train[a.party], gens[a.party], 1.0)]
+        else:
+            sources = [(t, g, n / sum(sizes)) for t, g, n in zip(train, gens, sizes)]
+        opt = new_opt()
+        for start in range(1, a.steps + 1, CURVE_EVERY):
+            n = min(CURVE_EVERY, a.steps - start + 1)
+            train_steps(model, opt, sources, start, n, a.steps, peak)
+            record(start + n - 1)
+    else:
+        if a.steps % a.H:
+            raise ValueError("--steps must be a multiple of --H")
+        current = {k: v.clone() for k, v in model.state_dict().items()}
+        for r in range(a.steps // a.H):
+            ends = []
+            for i in range(len(parties)):
+                model.load_state_dict(current)
+                train_steps(model, new_opt(), [(train[i], gens[i], 1.0)], r * a.H + 1, a.H, a.steps, peak)
+                ends.append({k: v.clone() for k, v in model.state_dict().items()})
+            current = merge(current, ends, sizes)
+            done = (r + 1) * a.H
+            if done % CURVE_EVERY == 0 or done == a.steps:
+                model.load_state_dict(current)
+                record(done)
+        model.load_state_dict(current)
+    result = {
+        "test": [eval_loss(model, to_ids(p["test"], device)) for p in parties],
+        "curve": curve,
+        "samples": [sample(model, p["test"][:64], 300, a.seed, device) for p in parties],
+    }
+    if a.kind != "local" or a.party == a.canary_party:
+        result["canary"] = canary.measure_torch(model, secret, device)
+    return model, result
+
+
+def run_ngram(a, parties, secret):
+    if a.kind == "local":
+        model = NGram(a.order, a.smooth).fit(parties[a.party]["train"])
+    else:
+        model = NGram.merge([NGram(a.order, a.smooth).fit(p["train"]) for p in parties])
+    result = {"test": [model.loss(p["test"]) for p in parties]}
+    if a.kind != "local" or a.party == a.canary_party:
+        result["canary"] = canary.measure(canary.ngram_next_digits(model), secret)
+    return result
+
+
+def data_hashes(data_dir, corpora):
+    path = os.path.join(data_dir, "PROVENANCE.json")
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        prov = json.load(f)
+    return {c: {part: prov.get(c, {}).get(part, {}).get("sha256") for part in SPLITS} for c in corpora}
+
+
+def main(argv=None):
+    a = parse_args(argv)
+    if a.arch == "ngram" and a.kind == "consortium":
+        raise SystemExit("n-gram merging is exact: use --kind pooled for the merged n-gram")
+    uid = unit_id(a)
+    out_json = os.path.join(a.out, "results", uid + ".json")
+    if os.path.exists(out_json):
+        print("exists, skipping", uid)
+        return
+    torch.set_num_threads(a.threads)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    corpora = a.corpora.split(",")
+    small = a.small if a.small >= 0 else None
+    parties, secret = build_parties(corpora, a.seed, a.k, a.canary_party, small, a.mixed, a.data_dir)
+    t0 = time.time()
+    model = None
+    if a.arch == "ngram":
+        result = run_ngram(a, parties, secret)
+    else:
+        model, result = run_torch(a, parties, secret, device)
+    record = dict(
+        id=uid,
+        args=vars(a),
+        corpora=corpora,
+        data_sha256=data_hashes(a.data_dir, corpora),
+        secret=secret,
+        device=str(device),
+        torch=torch.__version__,
+        train_chars=[len(p["train"]) for p in parties],
+        seconds=time.time() - t0,
+        **result,
+    )
+    os.makedirs(os.path.dirname(out_json), exist_ok=True)
+    if model is not None and not a.no_ckpt:
+        os.makedirs(os.path.join(a.out, "ckpt"), exist_ok=True)
+        torch.save(model.state_dict(), os.path.join(a.out, "ckpt", uid + ".pt"))
+    with open(out_json + ".tmp", "w") as f:
+        json.dump(record, f)
+    os.replace(out_json + ".tmp", out_json)
+    test = [round(x, 4) for x in result["test"]]
+    print(uid, "test", test, "canary", result.get("canary"), f"{record['seconds']:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
