@@ -79,7 +79,7 @@ The Python party is the standard library of the interpreter that runs `fetch_dat
 | Path | What |
 |---|---|
 | `loose_threads/data.py` | Loading the splits, planting canaries, the mixed re-split |
-| `loose_threads/models.py`, `bpe.py` | n-gram, LSTM, transformer; the character codec and the shared subword vocabulary |
+| `loose_threads/models.py`, `ngram.py`, `bpe.py` | LSTM and transformer; the character n-gram (absolute discounting); the character codec and the shared subword vocabulary |
 | `loose_threads/train.py` | One unit: a party alone, the pooled model, or the consortium (merge every H steps) |
 | `loose_threads/merge.py` | Weight arithmetic: merging, pulling a model back towards its start, removing one's own update |
 | `loose_threads/canary.py` | Exact exposure over all 10^6 secrets, and greedy extraction |

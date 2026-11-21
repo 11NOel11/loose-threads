@@ -2,13 +2,14 @@ import json
 
 from loose_threads import grid, train
 
-TUNED = {"lstm": {"lr": 0.002}, "tf": {"lr": 0.001}, "tf-bpe": {"lr": 0.001}, "ngram": {"order": 5, "smooth": 0.01}}
+TUNED = {"lstm": {"lr": 0.002}, "tf": {"lr": 0.001}, "tf-bpe": {"lr": 0.001}, "ngram": {"order": 5, "discount": 0.9}}
 
 
-def test_tuning_gives_every_model_20_trials():
+def test_tuning_gives_every_neural_model_20_trials_and_the_ngram_24():
     lines = grid.tune_units()
-    for arch in ("lstm", "tf", "tf-bpe", "ngram"):
+    for arch in ("lstm", "tf", "tf-bpe"):
         assert sum(f"--arch {arch} " in line for line in lines) == 20
+    assert sum("--arch ngram " in line for line in lines) == 24
     assert grid.LRS[0] == 1e-4 and grid.LRS[-1] == 1e-2
 
 

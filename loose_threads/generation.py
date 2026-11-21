@@ -19,12 +19,16 @@ from collections import defaultdict
 
 from .canary import CANARY_TEMPLATE
 from .data import DATA_DIR, load_split
-from .models import NGram
+from .ngram import ASCII, CharNGram
 
 
-def attribute(sample: str, models: list[NGram]) -> int:
+def party_model(text: str) -> CharNGram:
+    return CharNGram(5, "absolute_discount", discount=0.9, vocab=ASCII).fit([text])
+
+
+def attribute(sample: str, models: list[CharNGram]) -> int:
     """Index of the party model with the lowest loss on the sample."""
-    losses = [m.loss(sample) for m in models]
+    losses = [m.loss([sample]) for m in models]
     return losses.index(min(losses))
 
 
@@ -47,7 +51,7 @@ def analyse(run_dir: str, data_dir: str) -> dict:
     if not results:
         return {}
     corpora = results[0]["corpora"]
-    models = [NGram(5).fit(load_split(c, "train", data_dir)) for c in corpora]
+    models = [party_model(load_split(c, "train", data_dir)) for c in corpora]
     table = defaultdict(lambda: {"samples": 0, "own_style": 0, "canary_text": 0, "secret": 0})
     for r in results:
         a = r["args"]

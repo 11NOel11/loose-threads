@@ -30,7 +30,8 @@ from . import canary
 from .bpe import codec_for
 from .data import DATA_DIR, SPLITS, build_parties
 from .merge import merge, remove_own
-from .models import SEQ, VOCAB, NGram, build
+from .models import SEQ, VOCAB, build
+from .ngram import ASCII, CharNGram
 
 DEFAULT_CORPORA = "python,gutenberg,legal"
 BATCH = 32
@@ -53,8 +54,8 @@ def parse_args(argv=None):
     p.add_argument("--mixed", action="store_true", help="re-split the training texts across parties first")
     p.add_argument("--steps", type=int, default=3000, help="training steps per party")
     p.add_argument("--lr", type=float, default=None, help="peak learning rate (default depends on --arch)")
-    p.add_argument("--order", type=int, default=5, help="n-gram order")
-    p.add_argument("--smooth", type=float, default=0.01, help="n-gram add-k smoothing")
+    p.add_argument("--order", type=int, default=6, help="n-gram order (the model sees order - 1 characters)")
+    p.add_argument("--discount", type=float, default=0.9, help="n-gram absolute discount")
     p.add_argument("--data-dir", default=DATA_DIR)
     p.add_argument("--out", required=True)
     p.add_argument("--no-ckpt", action="store_true")
@@ -85,8 +86,8 @@ def unit_id(a) -> str:
         parts.append(f"cp{a.canary_party}")
     if a.arch == "ngram":
         parts.append(f"o{a.order}")
-        if a.smooth != 0.01:
-            parts.append(f"sm{a.smooth:g}")
+        if a.discount != 0.9:
+            parts.append(f"d{a.discount:g}")
     if a.steps != 3000:
         parts.append(f"T{a.steps}")
     if a.lr is not None:
@@ -270,11 +271,14 @@ def insider_views(a, model, last_start, ends, sizes, parties, secret, device, co
 
 
 def run_ngram(a, parties, secret):
+    def fit(text):
+        return CharNGram(a.order, "absolute_discount", discount=a.discount, vocab=ASCII).fit([text])
+
     if a.kind == "local":
-        model = NGram(a.order, a.smooth).fit(parties[a.party]["train"])
+        model = fit(parties[a.party]["train"])
     else:
-        model = NGram.merge([NGram(a.order, a.smooth).fit(p["train"]) for p in parties])
-    result = {"val": [model.loss(p["val"]) for p in parties], "test": [model.loss(p["test"]) for p in parties]}
+        model = CharNGram.merge([fit(p["train"]) for p in parties])
+    result = {"val": [model.loss([p["val"]]) for p in parties], "test": [model.loss([p["test"]]) for p in parties]}
     if a.kind != "local" or a.party == a.canary_party:
         result["canary"] = canary.measure(canary.ngram_next_digits(model), secret)
     return result
