@@ -34,7 +34,7 @@ def test_lr_schedule_warms_up_and_decays():
 
 @pytest.mark.parametrize("kind", ["local", "pooled", "consortium"])
 def test_neural_units_write_results(corpus, tmp_path, monkeypatch, kind):
-    monkeypatch.setattr(canary, "measure_torch", lambda model, secret, device: {"exposure": 0.0})
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
     extra = ["--H", "2"] if kind == "consortium" else []
     r = run(corpus, tmp_path / kind, "--kind", kind, "--arch", "lstm", "--k", "3", *extra)
     assert len(r["test"]) == len(r["val"]) == 3 and all(0 < x < 10 for x in r["test"] + r["val"])
@@ -54,3 +54,50 @@ def test_ngram_units_and_exact_merge(corpus, tmp_path):
     assert r["canary"]["extracted"] and r["canary"]["exposure"] > 19
     with pytest.raises(SystemExit):
         train.main(["--kind", "consortium", "--arch", "ngram", "--out", str(tmp_path)])
+
+
+def test_subword_transformer_reports_loss_per_character(corpus, tmp_path, monkeypatch):
+    from loose_threads import bpe
+    from loose_threads.data import load_split
+
+    text = "\n".join(load_split(c, "train", corpus) for c in "abc")
+    bpe.fit(text + canary.PREFIX * 20, 40).save(f"{corpus}/bpe.json")
+    seen = {}
+
+    def fake_measure(model, secret, device, encode=None):
+        seen["prefix_tokens"] = len(encode(canary.PREFIX))
+        return {"exposure": 0.0}
+
+    monkeypatch.setattr(canary, "measure_torch", fake_measure)
+    r = run(corpus, tmp_path / "bpe", "--kind", "local", "--arch", "tf-bpe")
+    assert seen["prefix_tokens"] < len(canary.PREFIX)  # the subword codec reached the canary scorer
+    assert all(0 < x < 10 for x in r["test"])  # per character, about ln(128) = 4.85 at the start
+
+
+def test_tracking_and_rounds(corpus, tmp_path, monkeypatch):
+    calls = []
+
+    def fake(model, secret, device, encode=None):
+        calls.append(1)
+        return {"exposure": float(len(calls)), "secret_logprob": -1.0, "extracted": False}
+
+    monkeypatch.setattr(canary, "measure_torch", fake)
+    loc = run(corpus, tmp_path / "loc", "--kind", "local", "--arch", "lstm", "--k", "3", "--track-every", "2")
+    assert [t["step"] for t in loc["track"]] == [2, 4] and loc["id"].endswith("trk2")
+    con = run(corpus, tmp_path / "con", "--kind", "consortium", "--arch", "lstm", "--k", "3", "--H", "2")
+    assert [r["step"] for r in con["rounds"]] == [4]  # steps=4 is the end, so one scored round here
+    assert con["insider"] == con["rounds"][-1]["insider"] and len(con["rounds"][0]["insider"]) == 2
+
+
+def test_subword_consortium_weights_parties_by_characters(corpus, tmp_path, monkeypatch):
+    from loose_threads import bpe
+    from loose_threads.data import load_split
+
+    texts = [load_split(c, "train", corpus) for c in "abc"]
+    bpe.fit("\n".join(texts) + canary.PREFIX * 20, 40).save(f"{corpus}/bpe.json")
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    seen = []
+    real_merge = train.merge
+    monkeypatch.setattr(train, "merge", lambda start, ends, w: seen.append(list(w)) or real_merge(start, ends, w))
+    run(corpus, tmp_path / "w", "--kind", "consortium", "--arch", "tf-bpe", "--H", "2")
+    assert seen[0] == [len(t) for t in texts]  # characters, not tokens (code review, 19 Nov)

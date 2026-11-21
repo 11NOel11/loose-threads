@@ -37,7 +37,12 @@ def test_exposure_ends_and_ties():
 
 def test_greedy_and_measure():
     result = canary.measure(digit_model("987654"), "987654")
-    assert result == {"exposure": pytest.approx(math.log2(10**6)), "greedy": "987654", "extracted": True}
+    assert result == {
+        "exposure": pytest.approx(math.log2(10**6)),
+        "secret_logprob": pytest.approx(6 * math.log(0.91)),
+        "greedy": "987654",
+        "extracted": True,
+    }
     assert canary.measure(digit_model("987654"), "111111")["exposure"] < 1
 
 
