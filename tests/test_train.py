@@ -101,3 +101,36 @@ def test_subword_consortium_weights_parties_by_characters(corpus, tmp_path, monk
     monkeypatch.setattr(train, "merge", lambda start, ends, w: seen.append(list(w)) or real_merge(start, ends, w))
     run(corpus, tmp_path / "w", "--kind", "consortium", "--arch", "tf-bpe", "--H", "2")
     assert seen[0] == [len(t) for t in texts]  # characters, not tokens (code review, 19 Nov)
+
+
+def test_keep_opt_changes_only_the_optimizer_state(corpus, tmp_path, monkeypatch):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    seen = []  # (party, optimizer, AdamW step count when the round starts)
+    real = train.train_steps
+
+    def spy(model, opt, sources, first_step, n, total, peak):
+        p = next(iter(opt.param_groups[0]["params"]))
+        seen.append((first_step, id(opt), int(opt.state[p]["step"]) if p in opt.state else 0))
+        return real(model, opt, sources, first_step, n, total, peak)
+
+    monkeypatch.setattr(train, "train_steps", spy)
+    common = ("--kind", "consortium", "--arch", "lstm", "--no-ckpt")
+    keep = run(corpus, tmp_path / "keep", *common, "--H", "2", "--keep-opt")
+    keep_seen, seen[:] = list(seen), []
+    reset = run(corpus, tmp_path / "reset", *common, "--H", "2")
+    assert keep["id"].endswith("keepopt") and not reset["id"].endswith("keepopt")
+    # Round 2 (first_step 3): with --keep-opt each party continues its own AdamW after 2 steps; by default it is new.
+    assert [s for f, _, s in keep_seen if f == 3] == [2, 2, 2] and [s for f, _, s in seen if f == 3] == [0, 0, 0]
+    assert len({o for _, o, _ in keep_seen}) == 3  # one optimizer per party, reused in every round
+    assert keep["test"] != reset["test"]
+
+    # One round never resets anything, so the flag must change nothing: same data, same batches, same result.
+    one_keep = run(corpus, tmp_path / "one-keep", *common, "--H", "4", "--keep-opt")
+    one_reset = run(corpus, tmp_path / "one-reset", *common, "--H", "4")
+    assert one_keep["test"] == one_reset["test"] and one_keep["val"] == one_reset["val"]
+
+
+def test_keep_opt_is_refused_where_there_is_no_reset(tmp_path):
+    for kind, arch in [("local", "lstm"), ("pooled", "lstm"), ("pooled", "ngram")]:
+        with pytest.raises(SystemExit):
+            train.main(["--kind", kind, "--arch", arch, "--keep-opt", "--out", str(tmp_path)])

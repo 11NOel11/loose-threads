@@ -7,7 +7,9 @@ batches from its own seeded stream, so it sees the same batches in every unit.
               losses by training-text size (the H=1 limit of the consortium, without optimizer resets).
   consortium  each party trains --H steps from the current merge, then the copies are merged with weights
               proportional to training-text size; repeated until each party has done --steps steps. A new AdamW
-              is built every round, as in Tapestry's proof-of-concept node.
+              is built every round, as in Tapestry's proof-of-concept node; with --keep-opt each party keeps
+              its own AdamW (moment estimates and step count) across rounds instead, to measure what the reset
+              costs.
 The learning rate follows one schedule per party over its --steps steps (100 warm-up steps, then cosine), so a
 party's schedule is the same alone or in the consortium. For --arch ngram, merging adds counts, which is exact,
 so the merged n-gram is the pooled one and only local and pooled units exist.
@@ -60,6 +62,11 @@ def parse_args(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--no-ckpt", action="store_true")
     p.add_argument(
+        "--keep-opt",
+        action="store_true",
+        help="consortium units: each party keeps its own optimizer state across merges instead of a new AdamW",
+    )
+    p.add_argument(
         "--track-every",
         type=int,
         default=0,
@@ -94,6 +101,8 @@ def unit_id(a) -> str:
         parts.append(f"lr{a.lr:g}")
     if a.track_every:
         parts.append(f"trk{a.track_every}")
+    if a.keep_opt:
+        parts.append("keepopt")
     return "-".join(parts)
 
 
@@ -211,12 +220,16 @@ def run_torch(a, parties, secret, device):
         if a.steps % a.H:
             raise ValueError("--steps must be a multiple of --H")
         current = {k: v.clone() for k, v in model.state_dict().items()}
+        # load_state_dict copies into the same parameter tensors, so a party's optimizer stays tied to the model's
+        # parameters across rounds and its moments simply continue from where that party left off.
+        party_opts = [new_opt() for _ in parties] if a.keep_opt else None
         rounds = []
         for r in range(a.steps // a.H):
             ends = []
             for i in range(len(parties)):
                 model.load_state_dict(current)
-                train_steps(model, new_opt(), [(train[i], gens[i], 1.0)], r * a.H + 1, a.H, a.steps, peak)
+                opt = party_opts[i] if a.keep_opt else new_opt()
+                train_steps(model, opt, [(train[i], gens[i], 1.0)], r * a.H + 1, a.H, a.steps, peak)
                 ends.append({k: v.clone() for k, v in model.state_dict().items()})
             last_start, current = current, merge(current, ends, sizes)
             done = (r + 1) * a.H
@@ -302,6 +315,8 @@ def main(argv=None):
     a = parse_args(argv)
     if a.arch == "ngram" and a.kind == "consortium":
         raise SystemExit("n-gram merging is exact: use --kind pooled for the merged n-gram")
+    if a.keep_opt and (a.kind != "consortium" or a.arch == "ngram"):
+        raise SystemExit("--keep-opt only applies to neural consortium units (other units never reset the optimizer)")
     uid = unit_id(a)
     out_json = os.path.join(a.out, "results", uid + ".json")
     if os.path.exists(out_json):
