@@ -149,3 +149,23 @@ def test_track_every_covers_pooled_and_consortium_units(corpus, tmp_path, monkey
     assert all(0 < r["merged"]["owner_test"] < 10 and len(r["insider"]) == 2 for r in con["rounds"])
     with pytest.raises(ValueError):  # merges exist only at round ends, so N must be a multiple of H
         run(corpus, tmp_path / "bad", "--kind", "consortium", "--H", "4", *common)
+
+
+@pytest.mark.parametrize("kind", ["local", "pooled"])
+def test_local_and_pooled_units_keep_one_optimizer_for_the_whole_run(corpus, tmp_path, monkeypatch, kind):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    seen = []  # (first step, optimizer, AdamW step count when the chunk starts)
+    real = train.train_steps
+
+    def spy(model, opt, sources, first_step, n, total, peak):
+        p = next(iter(opt.param_groups[0]["params"]))
+        seen.append((first_step, id(opt), int(opt.state[p]["step"]) if p in opt.state else 0))
+        return real(model, opt, sources, first_step, n, total, peak)
+
+    monkeypatch.setattr(train, "train_steps", spy)
+    # --track-every 1 splits the 4 steps into 4 chunks, the most chances for a hidden reset.
+    r = run(corpus, tmp_path / kind, "--kind", kind, "--arch", "lstm", "--no-ckpt", "--track-every", "1")
+    assert [f for f, _, _ in seen] == [1, 2, 3, 4]
+    assert len({o for _, o, _ in seen}) == 1  # one optimizer, never rebuilt
+    assert [s for _, _, s in seen] == [0, 1, 2, 3]  # its state carries on: no hidden reset
+    assert len(r["val"]) == len(r["test"]) == 3 and r["curve"][-1]["step"] == 4  # validation and test are logged
