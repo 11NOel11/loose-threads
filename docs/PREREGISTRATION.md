@@ -50,7 +50,8 @@ Verdicts (3 seeds; Q1 and Q2 from `tables/table1_keepopt.md`, Q3 from `tables/eq
   H=500 (pass).
 - Q2: the mean difference is >= 2 bits in all four transformer and subword cells at H <= 50, but only subword H=10
   (+13.6 +- 1.7 bits) is beyond 2 sd.
-- Q3: fails as worded in 4 of 8 cells by the mean; only LSTM H=50 (+3.1 +- 1.0 bits) is beyond 2 sd from zero.
+- Q3: fails as worded in 5 of the 8 LSTM and transformer cells by the mean (LSTM H=10, 50, 200; transformer H=10,
+  50); only LSTM H=50 (+3.1 +- 1.0 bits) is beyond 2 sd from zero. The subword model has no k=10 early-stop rows.
 - Q4, Q5: not scored yet.
 
 ## K1 learning rate and warm-up, frozen 25 Nov
@@ -63,7 +64,7 @@ Meaning decided in advance: reset (at its best lr) or re-warm within 2 points of
 because it removes the warm-up"; neither below 13% -> the cost is not a warm-up artifact; in between -> report both.
 
 Verdicts (`tables/score_s0.txt`; the lr sweep is seed 0 only, re-warm-up 3 seeds):
-- K1a: reset's best lr is 0.00379 (pass); kept's best is 0.00483 (fails: kept is flat at 3.8-4.4% from 0.00483 to
+- K1a: reset's best lr is 0.00379 (pass); kept's best is 0.00483 (fails: kept is flat at 3.8-4.5% from 0.00483 to
   0.01).
 - K1b: re-warm over 10 steps gives 7.4 +- 0.8% (pass, <= 11.2%).
 - K1c: 2 steps 13.1 +- 0.5%, 5 steps 9.1 +- 0.5%, 10 steps 7.4% (pass).
@@ -83,7 +84,7 @@ Verdicts (`tables/score_s0.txt`, 3 seeds):
 - M1 fails: keeping only v gives 17.9 +- 1.3%, the same as reset (17.9 +- 0.3%).
 - M2 cannot be scored: the 3 keep-only-m units at H=10 crashed and at H=500 they diverged (kept m divided by a v
   re-estimated from one gradient).
-- M3 fails narrowly: H=500 ranges from 23.6 (kept) to 29.1 (keep only v), 5.5 points.
+- M3 fails: keep only m diverged; the other three arms range from 23.6 (kept) to 29.1 (keep only v), 5.5 points.
 - M4: kept 1.02 (pass); reset 2.72 (misses >= 3); keep only v 2.54, like reset, not kept.
 
 ## S1 every arm at its own best learning rate, frozen 2 Dec
