@@ -44,10 +44,13 @@ flowchart LR
 ## Progress
 | Stage | What | State |
 |---|---|---|
-| 1. Foundations | Code, data checks, tuning, final setup | in progress |
-| 2. Results | Final runs and analyses | not started |
-| 3. Report | Write-up and reproduction check | not started |
-| 4. Presentation | Slides and oral preparation | not started |
+| 1. Foundations | Code, data checks, tuning, final setup | done |
+| 2. Results | Final runs and analyses | main grid, follow-up and kept-optimizer runs done; optimizer mechanism runs in progress |
+| 3. Report | Write-up and reproduction check | draft done; final version in progress |
+| 4. Presentation | Slides and oral preparation | in progress |
+
+Results tables used in the report: [`docs/tables/`](docs/tables/). Every run: [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md).
+Predictions frozen before the runs, with verdicts: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
 
 Live status is on the [project board](https://github.com/users/11NOel11/projects/1) and in the [issues](https://github.com/11NOel11/loose-threads/issues).
 
