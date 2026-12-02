@@ -5,11 +5,16 @@
 equal_fit.png: for each model and canary count, exposure of the secret against the canary party's test loss. Grey
 lines are the owner's own model pulled back towards the start (one line per seed); coloured points are merged models
 (consortium at each H, and pooled); hollow points are what another member computes by removing its own update.
+
+errors.png (if errors.json is there, from `errors --json`): the consortium's extra loss over the pooled model, one row
+per model and party, one column per grouping (character class, position in the line, position in the input window),
+one bar per H (mean over seeds, with the sd).
 """
 
 import argparse
 import json
 import os
+import statistics
 
 import matplotlib
 
@@ -64,6 +69,56 @@ def equal_fit_figure(rows: list[dict], path: str) -> None:
     plt.close(fig)
 
 
+AXIS_TITLES = {"class": "character class", "position": "position in the line", "window": "position in the window"}
+
+
+def errors_figure(rows: list[dict], path: str) -> None:
+    from .errors import CLASS_NAMES, POSITION_NAMES, WINDOW_NAMES
+
+    order = {"class": CLASS_NAMES, "position": POSITION_NAMES, "window": WINDOW_NAMES}
+    panels = sorted({(r["arch"], r["party"]) for r in rows})
+    axes_used = [a for a in order if any(r["axis"] == a for r in rows)]
+    hs = sorted({r["H"] for r in rows})
+    fig, axes = plt.subplots(
+        len(panels), len(axes_used), figsize=(3.6 * len(axes_used), 2.2 * len(panels)), squeeze=False
+    )
+    width = 0.8 / len(hs)
+    for i, (arch, party) in enumerate(panels):
+        for j, axis in enumerate(axes_used):
+            ax = axes[i][j]
+            names = order[axis]
+            for k, h in enumerate(hs):
+                cells = {
+                    r["group"]: r["extra"]
+                    for r in rows
+                    if (r["arch"], r["party"], r["axis"], r["H"]) == (arch, party, axis, h)
+                }
+                xs = [n for n in range(len(names)) if names[n] in cells]
+                means = [statistics.mean(cells[names[n]]) for n in xs]
+                sds = [statistics.stdev(cells[names[n]]) if len(cells[names[n]]) > 1 else 0 for n in xs]
+                ax.bar(
+                    [x + (k - (len(hs) - 1) / 2) * width for x in xs],
+                    means,
+                    width,
+                    yerr=sds,
+                    capsize=1.5,
+                    color=H_COLOURS.get(h, "C3"),
+                    error_kw={"lw": 0.6},
+                    label=f"H={h}",
+                )
+            ax.axhline(0, color="0.4", lw=0.6)
+            ax.set_xticks(range(len(names)), names, fontsize=7)
+            ax.tick_params(axis="y", labelsize=7)
+            ax.set_title(f"{ARCH_NAMES.get(arch, arch)}, {party}: {AXIS_TITLES[axis]}", fontsize=8)
+            if j == 0:
+                ax.set_ylabel("extra loss vs pooled\n(nats/char)", fontsize=7)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=H_COLOURS.get(h, "C3"), label=f"consortium, H={h}") for h in hs]
+    fig.legend(handles=handles, loc="lower center", ncol=len(hs), fontsize=7, frameon=False)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     p.add_argument("reports")
@@ -73,6 +128,11 @@ def main(argv=None):
     with open(os.path.join(a.reports, "equal_fit.json")) as f:
         equal_fit_figure(json.load(f), os.path.join(a.out, "equal_fit.png"))
     print("wrote", os.path.join(a.out, "equal_fit.png"))
+    errors_json = os.path.join(a.reports, "errors.json")
+    if os.path.exists(errors_json):
+        with open(errors_json) as f:
+            errors_figure(json.load(f), os.path.join(a.out, "errors.png"))
+        print("wrote", os.path.join(a.out, "errors.png"))
 
 
 if __name__ == "__main__":
