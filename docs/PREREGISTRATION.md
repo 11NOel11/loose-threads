@@ -22,7 +22,7 @@ Verdicts (3 seeds, `tables/score_main.txt`, `tables/equal_fit_followup.json`):
 |---|---|---|---|---|
 | P1 | 1.7%, 2.5%; 26.4% | 17.9%, 17.9%; 27.6% | 11.6% (H=10), 24.1% (H=500) | pass LSTM only |
 | P2 (small setting, H=500) | court 30.8% < Python 35.1% | court 23.8% < Python 27.8% | court 24.9% vs Python 23.9% | fails for char models; subword within noise |
-| P3 (k=10) | 14.9, 17.8, 4.9, 1.4 bits | 3.1, 4.7, 2.7, 2.3 bits | 3.0 bits | fails at k=10 (k=100 stays at the 19.93-bit ceiling) |
+| P3 (k=10) | 14.9, 17.8, 4.9, 1.4 bits | 3.1, 4.7, 2.7, 2.3 bits | 3.0, 3.1, 6.4, 3.0 bits | fails at k=10 in all but three cells: LSTM H=10 and H=50, subword H=200 (6.4 +- 4.5, inside seed noise); k=100 stays at the 19.93-bit ceiling |
 | E1 | median 8.5 bits | median 11.2 bits | - | pass against pull-back; against the owner's early-stopped model the gap is inside seed noise |
 | E2 | 3/3 | 0/3 | - | pass LSTM, fail transformer |
 | I1 (final round) | 6.2 bits | 0.0 | 0.0 | pass LSTM only; earlier rounds give up to +8.7 bits for the transformer |
@@ -57,3 +57,30 @@ update sizes.
 - M3: at H=500 all four arms are within 5 points of each other.
 - M4: at H=10 a reset round's first update is >= 3x the mean of its steps 5-10; with kept state <= 1.5x. Keep only
   v looks like kept, keep only m like reset.
+
+## S1 every arm at its own best learning rate, frozen 2 Dec
+Written before any S1 unit ran; the S0 one-seed sweep had been seen (reset best 0.00379 -> 9.0%, kept 0.00483 -> 3.8%).
+219 units, 3 seeds: transformer H=10 at 7 learning rates x {reset, kept, re-warm-up 10} x {heterogeneous, mixed};
+H=500 at 3 rates x {reset, kept}; pooled transformer and LSTM, and LSTM H=10 {reset, kept}, over the same rates.
+Each arm's best rate = lowest mean validation loss over 3 seeds; cost is test loss against the pooled model at its
+own best rate.
+- A1: heterogeneous H=10: reset 8-11%, kept 3-5%, re-warm-up 10 4-7%.
+- A2: kept's cost moves less than 2 points over rates >= 0.00483; reset's best rate is <= 0.00483.
+- A3: mixed H=10: reset minus kept <= 6 points, and kept <= 3%.
+- A4: LSTM H=10: |reset - kept| <= 2 points and both < 4%.
+- A5: pooled transformer: the best rate's test loss is within 1% of the loss at 0.00785.
+- A6: transformer H=500: no rate brings reset or kept below 20%.
+
+## S2 averaged optimizer state, warm-up need, small party, frozen 2 Dec
+Written before any S2 unit ran (S1 still running, unread). 72 units, 3 seeds: `--avg-opt` (Adam moments averaged at
+every merge) at H=10 over 4 rates and at H=500, heterogeneous and mixed; keep only v plus re-warm-up 10; pooled
+models with no warm-up (`--warmup 0`) for both transformers and the LSTM; the small-party setting with kept and
+averaged state.
+- B1: averaged state, mixed, H=10, best of 4 rates: cost <= 1.5%; heterogeneous: averaged <= kept at the same rate.
+- B2: averaged state at H=500, heterogeneous: within 2 points of kept (23.6%).
+- B3: keep only v + re-warm-up 10 within 1.5 points of re-warm-up 10 alone (7.2%).
+- B4: warm-up need = pooled test loss with no warm-up / with 100 steps - 1, at the tuned rate: transformer >= 5%,
+  LSTM <= 1%, in the order LSTM < subword < character transformer, the order of their reset costs.
+- B5: the small party's gain over training alone on its tenth, H=10, with kept and with averaged state: each at
+  least as large as reset's 52.9%.
+
