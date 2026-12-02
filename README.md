@@ -92,7 +92,7 @@ differs between builds of the same version (a macOS build gives 138 files where 
 rebuilds only the other two parties, which come out identical on any machine. `--rebuild-python` builds the party
 from your own interpreter instead (the numbers will then differ slightly from the report's).
 One difference from the text the report's runs were trained on: in one generated file of the training split, the
-build machine's install prefix (145 occurrences on 143 lines, out of 1.8M characters) is replaced by a neutral path of
+build machine's paths (233 occurrences on 231 lines, out of 1.8M characters) are replaced by neutral paths of
 the same length. `PROVENANCE.json` records both hashes (`sha256` for the file here, `sha256_as_run` for the original),
 so a rerun trains on almost, not exactly, the same Python text.
 The report's runs used torch 2.9.1; `uv.lock` pins the version a fresh install gets (2.15.0).

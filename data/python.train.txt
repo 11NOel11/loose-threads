@@ -10261,7 +10261,7 @@ build_time_vars = {'ABIFLAGS': '',
                 "'--with-tcltk-libs=-L/opt/conda/envs/python311/lib "
                 "-ltcl8.6 -ltk8.6' '--with-platlibdir=lib' '--with-lto' "
                 "'--enable-optimizations' "
-                "'-oldincludedir=/home/task_178118881339430/croot/python-split_1781190639776/_build_env/x86_64-conda_cos6-linux-gnu/sysroot/usr/include' "
+                "'-oldincludedir=/data/task_178118881339430/croot/python-split_1781190639776/_build_env/x86_64-conda_cos6-linux-gnu/sysroot/usr/include' "
                 "'--disable-shared' 'PROFILE_TASK=-m test --pgo' "
                 "'build_alias=x86_64-conda_cos6-linux-gnu' "
                 "'host_alias=x86_64-conda_cos6-linux-gnu' "
@@ -10283,18 +10283,18 @@ build_time_vars = {'ABIFLAGS': '',
                 "'CPPFLAGS=-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem "
                 '/opt/conda/envs/python311/include '
                 "-I/opt/conda/envs/python311/include' "
-                "'CPP=/home/task_178118881339430/croot/python-split_1781190639776/_build_env/bin/x86_64-conda_cos6-linux-gnu-cpp'",
+                "'CPP=/data/task_178118881339430/croot/python-split_1781190639776/_build_env/bin/x86_64-conda_cos6-linux-gnu-cpp'",
  'CONFINCLUDEDIR': '/opt/conda/envs/python311/include',
  'CONFINCLUDEPY': '/opt/conda/envs/python311/include/python3.11',
  'COREPYTHONPATH': '',
- 'COVERAGE_INFO': '/home/task_178118881339430/croot/python-split_1781190639776/work/build-static/coverage.info',
+ 'COVERAGE_INFO': '/data/task_178118881339430/croot/python-split_1781190639776/work/build-static/coverage.info',
  'COVERAGE_LCOV_OPTIONS': '--rc lcov_branch_coverage=1',
- 'COVERAGE_REPORT': '/home/task_178118881339430/croot/python-split_1781190639776/work/build-static/lcov-report',
+ 'COVERAGE_REPORT': '/data/task_178118881339430/croot/python-split_1781190639776/work/build-static/lcov-report',
  'COVERAGE_REPORT_OPTIONS': '--rc lcov_branch_coverage=1 --branch-coverage '
                             '--title "CPython 3.11 LCOV report [commit $(shell '
                             ')]"',
  'CPPFLAGS': '-IObjects -IInclude -IPython -I. '
-             '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include '
+             '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include '
              '-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem '
              '/opt/conda/envs/python311/include '
              '-I/opt/conda/envs/python311/include '
@@ -10302,13 +10302,13 @@ build_time_vars = {'ABIFLAGS': '',
              '/opt/conda/envs/python311/include '
              '-I/opt/conda/envs/python311/include',
  'CXX': 'x86_64-conda_cos6-linux-gnu-c++ -pthread',
- 'DECIMAL_CFLAGS': '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/libmpdec '
+ 'DECIMAL_CFLAGS': '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/libmpdec '
                    '-DCONFIG_64=1 -DANSI=1 -DHAVE_UINT128_T=1',
  'DECIMAL_LDFLAGS': '-lm Modules/_decimal/libmpdec/libmpdec.a',
  'DEEPFREEZE_C': 'Python/deepfreeze/deepfreeze.c',
- 'DEEPFREEZE_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Tools/scripts/deepfreeze.py '
+ 'DEEPFREEZE_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Tools/scripts/deepfreeze.py '
                     '_bootstrap_python '
-                    '/home/task_178118881339430/croot/python-split_1781190639776/work/Programs/_freeze_module.py '
+                    '/data/task_178118881339430/croot/python-split_1781190639776/work/Programs/_freeze_module.py '
                     '\\',
  'DEEPFREEZE_OBJS': 'Python/deepfreeze/deepfreeze.o',
  'DESTDIRS': '/opt/conda/envs/python311 '
@@ -10348,11 +10348,11 @@ build_time_vars = {'ABIFLAGS': '',
  'FILEMODE': 644,
  'FLOAT_WORDS_BIGENDIAN': 0,
  'FREEZE_MODULE': './_bootstrap_python '
-                  '/home/task_178118881339430/croot/python-split_1781190639776/work/Programs/_freeze_module.py',
+                  '/data/task_178118881339430/croot/python-split_1781190639776/work/Programs/_freeze_module.py',
  'FREEZE_MODULE_BOOTSTRAP': './Programs/_freeze_module',
  'FREEZE_MODULE_BOOTSTRAP_DEPS': 'Programs/_freeze_module',
  'FREEZE_MODULE_DEPS': '_bootstrap_python '
-                       '/home/task_178118881339430/croot/python-split_1781190639776/work/Programs/_freeze_module.py',
+                       '/data/task_178118881339430/croot/python-split_1781190639776/work/Programs/_freeze_module.py',
  'FROZEN_FILES_IN': '\\',
  'FROZEN_FILES_OUT': '\\',
  'GETPGRP_HAVE_ARG': 0,
@@ -10904,9 +10904,9 @@ build_time_vars = {'ABIFLAGS': '',
                     ' -g -std=c11 '
                     '-Werror=implicit-function-declaration -fvisibility=hidden '
                     '  '
-                    '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
+                    '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
                     '-IObjects -IInclude -IPython -I. '
-                    '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include '
+                    '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include '
                     '-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem '
                     '/opt/conda/envs/python311/include '
                     '-I/opt/conda/envs/python311/include '
@@ -10919,7 +10919,7 @@ build_time_vars = {'ABIFLAGS': '',
  'LIBFFI_INCLUDEDIR': '/opt/conda/envs/python311/include',
  'LIBM': '-lm',
  'LIBMPDEC_A': 'Modules/_decimal/libmpdec/libmpdec.a',
- 'LIBMPDEC_CFLAGS': '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/libmpdec '
+ 'LIBMPDEC_CFLAGS': '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/libmpdec '
                     '-DCONFIG_64=1 -DANSI=1 -DHAVE_UINT128_T=1 -DNDEBUG '
                     '-fwrapv -O2 -Wall -march=nocona -mtune=haswell '
                     '-ftree-vectorize -fPIC -fstack-protector-strong -fno-plt '
@@ -10940,9 +10940,9 @@ build_time_vars = {'ABIFLAGS': '',
                     ' -g -std=c11 '
                     '-Werror=implicit-function-declaration -fvisibility=hidden '
                     '  '
-                    '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
+                    '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
                     '-IObjects -IInclude -IPython -I. '
-                    '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include '
+                    '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include '
                     '-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem '
                     '/opt/conda/envs/python311/include '
                     '-I/opt/conda/envs/python311/include '
@@ -10981,7 +10981,7 @@ build_time_vars = {'ABIFLAGS': '',
  'MAINCC': 'x86_64-conda_cos6-linux-gnu-gcc -pthread',
  'MAJOR_IN_MKDEV': 0,
  'MAJOR_IN_SYSMACROS': 1,
- 'MAKESETUP': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/makesetup',
+ 'MAKESETUP': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/makesetup',
  'MANDIR': '/opt/conda/envs/python311/share/man',
  'MKDIR_P': '/usr/bin/mkdir -p',
  'MODBUILT_NAMES': 'atexit  faulthandler  posix  _signal  _tracemalloc  '
@@ -11013,7 +11013,7 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE_BINASCII_LDFLAGS': '-L/opt/conda/envs/python311/lib '
                             '-lz',
  'MODULE_BINASCII_STATE': 'yes',
- 'MODULE_CMATH_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_math.h',
+ 'MODULE_CMATH_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_math.h',
  'MODULE_CMATH_LDFLAGS': '-lm',
  'MODULE_CMATH_STATE': 'yes',
  'MODULE_ERRNO_LDFLAGS': '',
@@ -11022,7 +11022,7 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE_FCNTL_STATE': 'yes',
  'MODULE_GRP_STATE': 'yes',
  'MODULE_ITERTOOLS_LDFLAGS': '',
- 'MODULE_MATH_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_math.h',
+ 'MODULE_MATH_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_math.h',
  'MODULE_MATH_LDFLAGS': '-lm',
  'MODULE_MATH_STATE': 'yes',
  'MODULE_MMAP_STATE': 'yes',
@@ -11044,8 +11044,8 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE_TERMIOS_STATE': 'yes',
  'MODULE_TIME_LDFLAGS': '',
  'MODULE_TIME_STATE': 'yes',
- 'MODULE_UNICODEDATA_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/unicodedata_db.h '
-                            '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/unicodename_db.h',
+ 'MODULE_UNICODEDATA_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/unicodedata_db.h '
+                            '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/unicodename_db.h',
  'MODULE_UNICODEDATA_STATE': 'yes',
  'MODULE_XXLIMITED_35_STATE': 'yes',
  'MODULE_XXLIMITED_STATE': 'yes',
@@ -11058,22 +11058,22 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__ASYNCIO_STATE': 'yes',
  'MODULE__BISECT_STATE': 'yes',
  'MODULE__BLAKE2_CFLAGS': '',
- 'MODULE__BLAKE2_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2-config.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2-impl.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-load-sse2.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-load-sse41.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-ref.c '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-round.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b.c '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-load-sse2.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-load-sse41.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-load-xop.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-ref.c '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-round.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s.c '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/blake2module.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
+ 'MODULE__BLAKE2_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2-config.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2-impl.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-load-sse2.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-load-sse41.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-ref.c '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b-round.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2b.c '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-load-sse2.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-load-sse41.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-load-xop.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-ref.c '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s-round.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/impl/blake2s.c '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_blake2/blake2module.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
  'MODULE__BLAKE2_LDFLAGS': '',
  'MODULE__BLAKE2_STATE': 'yes',
  'MODULE__BZ2_CFLAGS': '',
@@ -11092,30 +11092,30 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__CRYPT_LDFLAGS': '',
  'MODULE__CRYPT_STATE': 'yes',
  'MODULE__CSV_STATE': 'yes',
- 'MODULE__CTYPES_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ctypes/ctypes.h',
+ 'MODULE__CTYPES_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ctypes/ctypes.h',
  'MODULE__CTYPES_TEST_LDFLAGS': '-lm',
  'MODULE__CTYPES_TEST_STATE': 'yes',
  'MODULE__DATETIME_LDFLAGS': '-lm',
  'MODULE__DATETIME_STATE': 'yes',
- 'MODULE__DECIMAL_CFLAGS': '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/libmpdec '
+ 'MODULE__DECIMAL_CFLAGS': '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/libmpdec '
                            '-DCONFIG_64=1 -DANSI=1 -DHAVE_UINT128_T=1',
- 'MODULE__DECIMAL_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/docstrings.h '
+ 'MODULE__DECIMAL_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_decimal/docstrings.h '
                          '\\ Modules/_decimal/libmpdec/libmpdec.a',
  'MODULE__DECIMAL_LDFLAGS': '-lm Modules/_decimal/libmpdec/libmpdec.a',
  'MODULE__DECIMAL_STATE': 'yes',
  'MODULE__ELEMENTTREE_CFLAGS': '',
- 'MODULE__ELEMENTTREE_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/pyexpat.c',
+ 'MODULE__ELEMENTTREE_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/pyexpat.c',
  'MODULE__ELEMENTTREE_STATE': 'yes',
  'MODULE__FUNCTOOLS_LDFLAGS': '',
  'MODULE__GDBM_STATE': 'missing',
  'MODULE__HASHLIB_CFLAGS': '-I/opt/conda/envs/python311/include',
- 'MODULE__HASHLIB_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
+ 'MODULE__HASHLIB_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
  'MODULE__HASHLIB_LDFLAGS': '-L/opt/conda/envs/python311/lib   '
                             '-lcrypto',
  'MODULE__HASHLIB_STATE': 'yes',
  'MODULE__HEAPQ_STATE': 'yes',
- 'MODULE__IO_CFLAGS': '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_io',
- 'MODULE__IO_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_io/_iomodule.h',
+ 'MODULE__IO_CFLAGS': '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_io',
+ 'MODULE__IO_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_io/_iomodule.h',
  'MODULE__IO_LDFLAGS': '',
  'MODULE__IO_STATE': 'yes',
  'MODULE__JSON_STATE': 'yes',
@@ -11125,59 +11125,59 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__LZMA_LDFLAGS': '-L/opt/conda/envs/python311/lib '
                          '-llzma',
  'MODULE__LZMA_STATE': 'yes',
- 'MODULE__MD5_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
+ 'MODULE__MD5_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
  'MODULE__MD5_STATE': 'yes',
  'MODULE__MULTIBYTECODEC_STATE': 'yes',
- 'MODULE__MULTIPROCESSING_CFLAGS': '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_multiprocessing',
+ 'MODULE__MULTIPROCESSING_CFLAGS': '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_multiprocessing',
  'MODULE__MULTIPROCESSING_STATE': 'yes',
  'MODULE__OPCODE_STATE': 'yes',
  'MODULE__OPERATOR_LDFLAGS': '',
  'MODULE__PICKLE_STATE': 'yes',
- 'MODULE__POSIXSHMEM_CFLAGS': '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_multiprocessing',
+ 'MODULE__POSIXSHMEM_CFLAGS': '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_multiprocessing',
  'MODULE__POSIXSHMEM_LDFLAGS': '-lrt',
  'MODULE__POSIXSHMEM_STATE': 'yes',
  'MODULE__POSIXSUBPROCESS_STATE': 'yes',
  'MODULE__QUEUE_STATE': 'yes',
  'MODULE__RANDOM_STATE': 'yes',
  'MODULE__SCPROXY_STATE': 'n/a',
- 'MODULE__SHA1_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
+ 'MODULE__SHA1_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
  'MODULE__SHA1_STATE': 'yes',
- 'MODULE__SHA256_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
+ 'MODULE__SHA256_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
  'MODULE__SHA256_STATE': 'yes',
- 'MODULE__SHA3_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sha3/sha3.c '
-                      '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sha3/sha3.h '
-                      '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
+ 'MODULE__SHA3_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sha3/sha3.c '
+                      '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sha3/sha3.h '
+                      '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
  'MODULE__SHA3_STATE': 'yes',
- 'MODULE__SHA512_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
+ 'MODULE__SHA512_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/hashlib.h',
  'MODULE__SHA512_STATE': 'yes',
  'MODULE__SIGNAL_LDFLAGS': '',
- 'MODULE__SOCKET_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/socketmodule.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/addrinfo.h '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/getaddrinfo.c '
-                        '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/getnameinfo.c',
+ 'MODULE__SOCKET_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/socketmodule.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/addrinfo.h '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/getaddrinfo.c '
+                        '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/getnameinfo.c',
  'MODULE__SOCKET_STATE': 'yes',
  'MODULE__SQLITE3_CFLAGS': '-I/opt/conda/envs/python311/include '
-                           '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite',
- 'MODULE__SQLITE3_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/connection.h '
-                         '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/cursor.h '
-                         '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/microprotocols.h '
-                         '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/module.h '
-                         '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/prepare_protocol.h '
-                         '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/row.h '
-                         '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/util.h',
+                           '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite',
+ 'MODULE__SQLITE3_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/connection.h '
+                         '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/cursor.h '
+                         '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/microprotocols.h '
+                         '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/module.h '
+                         '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/prepare_protocol.h '
+                         '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/row.h '
+                         '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_sqlite/util.h',
  'MODULE__SQLITE3_LDFLAGS': '-L/opt/conda/envs/python311/lib '
                             '-lsqlite3',
  'MODULE__SQLITE3_STATE': 'yes',
  'MODULE__SRE_LDFLAGS': '',
  'MODULE__SSL_CFLAGS': '-I/opt/conda/envs/python311/include',
- 'MODULE__SSL_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl.h '
-                     '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl/cert.c '
-                     '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl/debughelpers.c '
-                     '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl/misc.c '
-                     '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl_data.h '
-                     '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl_data_111.h '
-                     '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl_data_300.h '
-                     '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/socketmodule.h',
+ 'MODULE__SSL_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl.h '
+                     '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl/cert.c '
+                     '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl/debughelpers.c '
+                     '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl/misc.c '
+                     '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl_data.h '
+                     '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl_data_111.h '
+                     '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/_ssl_data_300.h '
+                     '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/socketmodule.h',
  'MODULE__SSL_LDFLAGS': '-L/opt/conda/envs/python311/lib  '
                         '-lssl -lcrypto',
  'MODULE__SSL_STATE': 'yes',
@@ -11187,7 +11187,7 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__STRUCT_STATE': 'yes',
  'MODULE__SYMTABLE_LDFLAGS': '',
  'MODULE__TESTBUFFER_STATE': 'yes',
- 'MODULE__TESTCAPI_DEPS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Modules/testcapi_long.h',
+ 'MODULE__TESTCAPI_DEPS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Modules/testcapi_long.h',
  'MODULE__TESTCAPI_STATE': 'yes',
  'MODULE__TESTCLINIC_STATE': 'yes',
  'MODULE__TESTIMPORTMULTIPLE_STATE': 'yes',
@@ -11277,9 +11277,9 @@ build_time_vars = {'ABIFLAGS': '',
                              '-Werror=implicit-function-declaration '
                              '-fvisibility=hidden  '
                              ' '
-                             '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
+                             '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
                              '-IObjects -IInclude -IPython -I. '
-                             '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include '
+                             '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include '
                              '-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem '
                              '/opt/conda/envs/python311/include '
                              '-I/opt/conda/envs/python311/include '
@@ -11306,7 +11306,7 @@ build_time_vars = {'ABIFLAGS': '',
                      '  -g -std=c11 '
                      '-Werror=implicit-function-declaration '
                      '-fvisibility=hidden   '
-                     '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include/internal',
+                     '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include/internal',
  'PY_COERCE_C_LOCALE': 1,
  'PY_CORE_CFLAGS': '-DNDEBUG -fwrapv -O2 -Wall -march=nocona -mtune=haswell '
                    '-ftree-vectorize -fPIC -fstack-protector-strong -fno-plt '
@@ -11326,9 +11326,9 @@ build_time_vars = {'ABIFLAGS': '',
                    '   '
                    '-g -std=c11 -Werror=implicit-function-declaration '
                    '-fvisibility=hidden   '
-                   '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
+                   '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
                    '-IObjects -IInclude -IPython -I. '
-                   '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include '
+                   '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include '
                    '-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem '
                    '/opt/conda/envs/python311/include '
                    '-I/opt/conda/envs/python311/include '
@@ -11349,7 +11349,7 @@ build_time_vars = {'ABIFLAGS': '',
                     '-fno-semantic-interposition   '
                     '  -g',
  'PY_CPPFLAGS': '-IObjects -IInclude -IPython -I. '
-                '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include '
+                '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include '
                 '-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem '
                 '/opt/conda/envs/python311/include '
                 '-I/opt/conda/envs/python311/include '
@@ -11407,9 +11407,9 @@ build_time_vars = {'ABIFLAGS': '',
                         '-Werror=implicit-function-declaration '
                         '-fvisibility=hidden  '
                         ' '
-                        '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
+                        '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include/internal '
                         '-IObjects -IInclude -IPython -I. '
-                        '-I/home/task_178118881339430/croot/python-split_1781190639776/work/Include '
+                        '-I/data/task_178118881339430/croot/python-split_1781190639776/work/Include '
                         '-DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem '
                         '/opt/conda/envs/python311/include '
                         '-I/opt/conda/envs/python311/include '
@@ -11460,7 +11460,7 @@ build_time_vars = {'ABIFLAGS': '',
             'Modules/_sre   Modules/_xxtestfuzz   Modules/cjkcodecs   '
             'Modules/expat   Objects   Parser   Programs   Python   '
             'Python/frozen_modules   Python/deepfreeze',
- 'SRC_GDB_HOOKS': '/home/task_178118881339430/croot/python-split_1781190639776/work/Tools/gdb/libpython.py',
+ 'SRC_GDB_HOOKS': '/data/task_178118881339430/croot/python-split_1781190639776/work/Tools/gdb/libpython.py',
  'STATIC_LIBPYTHON': 1,
  'STDC_HEADERS': 1,
  'STRICT_SYSV_CURSES': "/* Don't use ncurses extensions */",
@@ -11474,7 +11474,7 @@ build_time_vars = {'ABIFLAGS': '',
  'TESTPYTHON': './python -E',
  'TESTPYTHONOPTS': '',
  'TESTRUNNER': './python -E '
-               '/home/task_178118881339430/croot/python-split_1781190639776/work/Tools/scripts/run_tests.py',
+               '/data/task_178118881339430/croot/python-split_1781190639776/work/Tools/scripts/run_tests.py',
  'TESTSUBDIRS': 'ctypes/test \\',
  'TESTTIMEOUT': 1200,
  'TEST_MODULES': 'yes',
@@ -11485,10 +11485,10 @@ build_time_vars = {'ABIFLAGS': '',
  'TZPATH': '/opt/conda/envs/python311/share/zoneinfo:/opt/conda/envs/python311/share/tzinfo',
  'UNICODE_DEPS': '\\',
  'UNIVERSALSDK': '',
- 'UPDATE_FILE': '/home/task_178118881339430/croot/python-split_1781190639776/work/Tools/scripts/update_file.py',
+ 'UPDATE_FILE': '/data/task_178118881339430/croot/python-split_1781190639776/work/Tools/scripts/update_file.py',
  'USE_COMPUTED_GOTOS': 1,
  'VERSION': '3.11',
- 'VPATH': '/home/task_178118881339430/croot/python-split_1781190639776/work',
+ 'VPATH': '/data/task_178118881339430/croot/python-split_1781190639776/work',
  'WASM_ASSETS_DIR': './opt/conda/envs/python311',
  'WASM_STDLIB': './opt/conda/envs/python311/lib/python3.11/os.py',
  'WHEEL_PKG_DIR': '',
@@ -11505,12 +11505,12 @@ build_time_vars = {'ABIFLAGS': '',
  'WITH_VALGRIND': 0,
  'X87_DOUBLE_ROUNDING': 0,
  'XMLLIBSUBDIRS': 'xml xml/dom xml/etree xml/parsers xml/sax',
- 'abs_builddir': '/home/task_178118881339430/croot/python-split_1781190639776/work/build-static',
- 'abs_srcdir': '/home/task_178118881339430/croot/python-split_1781190639776/work',
+ 'abs_builddir': '/data/task_178118881339430/croot/python-split_1781190639776/work/build-static',
+ 'abs_srcdir': '/data/task_178118881339430/croot/python-split_1781190639776/work',
  'datarootdir': '/opt/conda/envs/python311/share',
  'exec_prefix': '/opt/conda/envs/python311',
  'prefix': '/opt/conda/envs/python311',
- 'srcdir': '/home/task_178118881339430/croot/python-split_1781190639776/work'}
+ 'srcdir': '/data/task_178118881339430/croot/python-split_1781190639776/work'}
 
 """ Python Character Mapping Codec generated from 'VENDORS/MICSFT/PC/CP864.TXT' with gencodec.py.
 
