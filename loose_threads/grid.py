@@ -7,6 +7,9 @@ skipped by train.py, so a list can be re-run safely.
     python -m loose_threads.grid best runs/tune > tuned.json  # pick each model's best trial
     python -m loose_threads.grid main tuned.json > main.txt   # the proposal's grid, 300 units
     python -m loose_threads.grid followup tuned.json > followup.txt   # canary runs with the stronger controls
+    python -m loose_threads.grid optstate tuned.json > optstate.txt   # kept optimizer state with canaries
+    python -m loose_threads.grid k1 tuned.json > k1.txt       # kill test K1: lr sweep and re-warm-up, 29 units
+    python -m loose_threads.grid mech tuned.json > mech.txt   # which Adam moment the reset cost comes from, 25 units
 
 Tuning (issue #5): every model gets 20 trials, each a pooled model trained on all three parties (one training run
 per trial), scored by its mean validation loss over the parties (per character, so the subword transformer is
@@ -86,6 +89,48 @@ def followup_units(tuned: dict, archs=("lstm", "tf"), seeds=SEEDS) -> list[str]:
     return out
 
 
+def optstate_units(tuned: dict, archs=("lstm", "tf", "tf-bpe"), seeds=SEEDS) -> list[str]:
+    """Every consortium setting of the main grid again with each party keeping its optimizer across merges
+    (--keep-opt), so quality, canary exposure, the equal-fit controls and members' views can be compared with the
+    reset runs of the main grid seed by seed. The subword model also gets the owner-alone runs tracked every 100
+    steps, which the follow-up grid gave only the LSTM and the character transformer."""
+    out = []
+    for arch in archs:
+        for seed in seeds:
+            base = f"--arch {arch} --seed {seed} {settings_args(arch, tuned)}"
+            keep = f"--keep-opt {base}"
+            out += [f"--kind consortium --H {h} --k {k} {keep}" for h in H_VALUES for k in K_VALUES]
+            out += [f"--kind consortium --H {h} --small {SMALL} {keep}" for h in H_VALUES]
+            out += [f"--kind consortium --H {h} --mixed {keep}" for h in H_VALUES]
+            if arch == "tf-bpe":
+                out += [f"--kind local --party 0 --k {k} --track-every 100 {base}" for k in (10, 100)]
+    return out
+
+
+def k1_units(tuned: dict, H: int = 10, seeds=SEEDS) -> list[str]:
+    """Kill test K1 (wiki plans/2026-11-25-scale-plan.md): is the reset penalty only a learning rate tuned on the
+    pooled model, whose AdamW is never reset? The character transformer at H=10, no canary: reset and kept optimizers
+    over the top half of the tuning grid (seed 0), and the tuned lr with the warm-up restarted over the first 2, 5 or
+    10 steps of every round (3 seeds)."""
+    lr = tuned["tf"]["lr"]
+    base = f"--kind consortium --arch tf --H {H} --k 0"
+    out = [f"{base} --seed 0 --lr {x:g}{keep}" for x in LRS[10:] for keep in ("", " --keep-opt")]
+    out += [f"{base} --seed {s} --lr {lr:g} --rewarm {rw}" for rw in (2, 5, 10) for s in seeds]
+    return out
+
+
+def mech_units(tuned: dict, seeds=SEEDS) -> list[str]:
+    """Which part of Adam's state the reset cost comes from: the character transformer, no canary, H=10 and H=500,
+    each party keeping only the first moment (--keep-only m) or only the second (--keep-only v), next to the reset
+    and fully kept optimizers, all recording the size of every update (--log-update); plus one re-warmed unit for
+    the update-size figure."""
+    base = f"--kind consortium --arch tf --k 0 {settings_args('tf', tuned)} --log-update"
+    arms = ("", " --keep-opt", " --keep-only m", " --keep-only v")
+    out = [f"{base} --H {h} --seed {s}{arm}" for h in (10, 500) for arm in arms for s in seeds]
+    out.append(f"{base} --H 10 --seed 0 --rewarm 10")
+    return out
+
+
 def cli(argv: list[str]) -> None:
     cmd = argv[0] if argv else ""
     if cmd == "tune":
@@ -95,6 +140,15 @@ def cli(argv: list[str]) -> None:
     elif cmd == "followup":
         with open(argv[1]) as f:
             print("\n".join(followup_units(json.load(f))))
+    elif cmd == "optstate":
+        with open(argv[1]) as f:
+            print("\n".join(optstate_units(json.load(f))))
+    elif cmd == "mech":
+        with open(argv[1]) as f:
+            print("\n".join(mech_units(json.load(f))))
+    elif cmd == "k1":
+        with open(argv[1]) as f:
+            print("\n".join(k1_units(json.load(f))))
     elif cmd == "main":
         with open(argv[1]) as f:
             print("\n".join(main_units(json.load(f))))

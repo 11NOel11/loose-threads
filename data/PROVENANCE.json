@@ -1,0 +1,2536 @@
+{
+ "gutenberg": {
+  "source": "https://huggingface.co/datasets/common-pile/project_gutenberg/resolve/main/v0/documents/00000_pg.jsonl.gz",
+  "docs_used": 134,
+  "licence_labels": {
+   "Public Domain": 134
+  },
+  "docs": [
+   {
+    "id": "1",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "test"
+   },
+   {
+    "id": "10",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "val"
+   },
+   {
+    "id": "100",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1000",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10000",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10001",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10002",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10003",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10004",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10005",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10006",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10007",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10008",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10009",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1001",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10010",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10011",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10012",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10013",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10014",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10015",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "test"
+   },
+   {
+    "id": "10016",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "val"
+   },
+   {
+    "id": "10017",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10018",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10019",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1002",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10020",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10021",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10022",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10023",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10024",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10025",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10026",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10027",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10028",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10029",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1003",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10030",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10031",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10032",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10033",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "test"
+   },
+   {
+    "id": "10034",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "val"
+   },
+   {
+    "id": "10035",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10036",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10037",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10038",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10039",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1004",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10041",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10042",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10043",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10044",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10045",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10046",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10047",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10048",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10049",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1005",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10050",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10051",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10052",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "test"
+   },
+   {
+    "id": "10053",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "val"
+   },
+   {
+    "id": "10054",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10055",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10056",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10057",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10058",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10059",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1006",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10060",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10061",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10062",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10063",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10064",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10065",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10066",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10067",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10068",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10069",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1007",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10070",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "test"
+   },
+   {
+    "id": "10071",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "val"
+   },
+   {
+    "id": "10072",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10073",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10074",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10075",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10076",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10077",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10078",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10079",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1008",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10080",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10081",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10082",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10083",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10084",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10085",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10086",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10087",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10088",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10089",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "test"
+   },
+   {
+    "id": "1009",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "val"
+   },
+   {
+    "id": "10090",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10091",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10092",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10093",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10094",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10095",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10096",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10097",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10098",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10099",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1010",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10100",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10101",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10102",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10103",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10104",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10105",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10106",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10107",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "test"
+   },
+   {
+    "id": "10108",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "val"
+   },
+   {
+    "id": "10109",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "1011",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10110",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10111",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10112",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10113",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10114",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10115",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10116",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10117",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10118",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   },
+   {
+    "id": "10119",
+    "license": "Public Domain",
+    "chars": 15000,
+    "split": "train"
+   }
+  ],
+  "train": {
+   "docs": 120,
+   "chars": 1800119,
+   "sha256": "369caf93b15a58f5a84302fde556df313c09c40dd5056f86f7c9abc6574cdcf8"
+  },
+  "val": {
+   "docs": 7,
+   "chars": 105006,
+   "sha256": "e2541876147e546e1689361fc2ec0defa670099ea3463309f634d967933615de"
+  },
+  "test": {
+   "docs": 7,
+   "chars": 105006,
+   "sha256": "ead3aaea467ba3fab2c76377107c7f72b2ddddb5492d41b304f2a18293a6c8f1"
+  }
+ },
+ "legal": {
+  "source": "https://huggingface.co/datasets/common-pile/caselaw_access_project/resolve/main/cap_00000.jsonl.gz",
+  "docs_used": 136,
+  "licence_labels": {
+   "Public Domain": 136
+  },
+  "docs": [
+   {
+    "id": "f2d_474/html/0001-01.html",
+    "license": "Public Domain",
+    "chars": 4906,
+    "split": "test"
+   },
+   {
+    "id": "f2d_474/html/0016-01.html",
+    "license": "Public Domain",
+    "chars": 4104,
+    "split": "val"
+   },
+   {
+    "id": "f2d_474/html/0040-01.html",
+    "license": "Public Domain",
+    "chars": 19849,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0081-01.html",
+    "license": "Public Domain",
+    "chars": 29776,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0115-01.html",
+    "license": "Public Domain",
+    "chars": 41623,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0192-01.html",
+    "license": "Public Domain",
+    "chars": 25533,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0237-01.html",
+    "license": "Public Domain",
+    "chars": 35646,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0290-01.html",
+    "license": "Public Domain",
+    "chars": 25026,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0336-01.html",
+    "license": "Public Domain",
+    "chars": 46194,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0375-01.html",
+    "license": "Public Domain",
+    "chars": 16705,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0416-01.html",
+    "license": "Public Domain",
+    "chars": 37051,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0476-01.html",
+    "license": "Public Domain",
+    "chars": 22607,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0522-01.html",
+    "license": "Public Domain",
+    "chars": 20087,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0581-01.html",
+    "license": "Public Domain",
+    "chars": 1777,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0600-01.html",
+    "license": "Public Domain",
+    "chars": 5494,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0615-01.html",
+    "license": "Public Domain",
+    "chars": 1894,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0671-01.html",
+    "license": "Public Domain",
+    "chars": 10408,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0696-01.html",
+    "license": "Public Domain",
+    "chars": 1790,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0722-01.html",
+    "license": "Public Domain",
+    "chars": 4069,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0759-01.html",
+    "license": "Public Domain",
+    "chars": 19947,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0798-01.html",
+    "license": "Public Domain",
+    "chars": 52301,
+    "split": "test"
+   },
+   {
+    "id": "f2d_474/html/0840-01.html",
+    "license": "Public Domain",
+    "chars": 11268,
+    "split": "val"
+   },
+   {
+    "id": "f2d_474/html/0877-01.html",
+    "license": "Public Domain",
+    "chars": 34762,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0936-01.html",
+    "license": "Public Domain",
+    "chars": 12174,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0977-01.html",
+    "license": "Public Domain",
+    "chars": 4192,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/0991-01.html",
+    "license": "Public Domain",
+    "chars": 4364,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1006-01.html",
+    "license": "Public Domain",
+    "chars": 3745,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1026-01.html",
+    "license": "Public Domain",
+    "chars": 1062,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1050-01.html",
+    "license": "Public Domain",
+    "chars": 1765,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1081-01.html",
+    "license": "Public Domain",
+    "chars": 12467,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1120-01.html",
+    "license": "Public Domain",
+    "chars": 14909,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1155-01.html",
+    "license": "Public Domain",
+    "chars": 26092,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1202-01.html",
+    "license": "Public Domain",
+    "chars": 11469,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1237-01.html",
+    "license": "Public Domain",
+    "chars": 3497,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1251-01.html",
+    "license": "Public Domain",
+    "chars": 5354,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1265-01.html",
+    "license": "Public Domain",
+    "chars": 3848,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1276-01.html",
+    "license": "Public Domain",
+    "chars": 111462,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1356-01.html",
+    "license": "Public Domain",
+    "chars": 13684,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1396-01.html",
+    "license": "Public Domain",
+    "chars": 1790,
+    "split": "train"
+   },
+   {
+    "id": "f2d_474/html/1400-01.html",
+    "license": "Public Domain",
+    "chars": 954,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0012-01.html",
+    "license": "Public Domain",
+    "chars": 7077,
+    "split": "test"
+   },
+   {
+    "id": "f2d_475/html/0034-01.html",
+    "license": "Public Domain",
+    "chars": 8125,
+    "split": "val"
+   },
+   {
+    "id": "f2d_475/html/0061-01.html",
+    "license": "Public Domain",
+    "chars": 6455,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0097-01.html",
+    "license": "Public Domain",
+    "chars": 9940,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0124-01.html",
+    "license": "Public Domain",
+    "chars": 3378,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0151-01.html",
+    "license": "Public Domain",
+    "chars": 18055,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0189-01.html",
+    "license": "Public Domain",
+    "chars": 2831,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0220-01.html",
+    "license": "Public Domain",
+    "chars": 43498,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0266-01.html",
+    "license": "Public Domain",
+    "chars": 13186,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0320-01.html",
+    "license": "Public Domain",
+    "chars": 5993,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0357-01.html",
+    "license": "Public Domain",
+    "chars": 6163,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0392-01.html",
+    "license": "Public Domain",
+    "chars": 30684,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0449-01.html",
+    "license": "Public Domain",
+    "chars": 44489,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0485-01.html",
+    "license": "Public Domain",
+    "chars": 45854,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0537-01.html",
+    "license": "Public Domain",
+    "chars": 15317,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0579-01.html",
+    "license": "Public Domain",
+    "chars": 2809,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0612-01.html",
+    "license": "Public Domain",
+    "chars": 39299,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0654-01.html",
+    "license": "Public Domain",
+    "chars": 4581,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0698-01.html",
+    "license": "Public Domain",
+    "chars": 11700,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0736-01.html",
+    "license": "Public Domain",
+    "chars": 5923,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0751-01.html",
+    "license": "Public Domain",
+    "chars": 2910,
+    "split": "test"
+   },
+   {
+    "id": "f2d_475/html/0762-01.html",
+    "license": "Public Domain",
+    "chars": 2271,
+    "split": "val"
+   },
+   {
+    "id": "f2d_475/html/0770-01.html",
+    "license": "Public Domain",
+    "chars": 935,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0806-01.html",
+    "license": "Public Domain",
+    "chars": 21885,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0837-01.html",
+    "license": "Public Domain",
+    "chars": 12684,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0882-01.html",
+    "license": "Public Domain",
+    "chars": 13843,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0918-01.html",
+    "license": "Public Domain",
+    "chars": 20827,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0964-01.html",
+    "license": "Public Domain",
+    "chars": 11504,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/0997-01.html",
+    "license": "Public Domain",
+    "chars": 20349,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1030-01.html",
+    "license": "Public Domain",
+    "chars": 20878,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1078-01.html",
+    "license": "Public Domain",
+    "chars": 2552,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1112-01.html",
+    "license": "Public Domain",
+    "chars": 13731,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1131-01.html",
+    "license": "Public Domain",
+    "chars": 4712,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1140-02.html",
+    "license": "Public Domain",
+    "chars": 1443,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1192-01.html",
+    "license": "Public Domain",
+    "chars": 12446,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1225-01.html",
+    "license": "Public Domain",
+    "chars": 1838,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1257-01.html",
+    "license": "Public Domain",
+    "chars": 7492,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1280-01.html",
+    "license": "Public Domain",
+    "chars": 731,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1316-01.html",
+    "license": "Public Domain",
+    "chars": 23195,
+    "split": "train"
+   },
+   {
+    "id": "f2d_475/html/1364-01.html",
+    "license": "Public Domain",
+    "chars": 7962,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0005-01.html",
+    "license": "Public Domain",
+    "chars": 7782,
+    "split": "test"
+   },
+   {
+    "id": "f2d_476/html/0041-01.html",
+    "license": "Public Domain",
+    "chars": 11995,
+    "split": "val"
+   },
+   {
+    "id": "f2d_476/html/0097-01.html",
+    "license": "Public Domain",
+    "chars": 48244,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0138-01.html",
+    "license": "Public Domain",
+    "chars": 4486,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0177-01.html",
+    "license": "Public Domain",
+    "chars": 3535,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0213-01.html",
+    "license": "Public Domain",
+    "chars": 43673,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0254-01.html",
+    "license": "Public Domain",
+    "chars": 7014,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0272-01.html",
+    "license": "Public Domain",
+    "chars": 6119,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0286-01.html",
+    "license": "Public Domain",
+    "chars": 1717,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0299-01.html",
+    "license": "Public Domain",
+    "chars": 2353,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0338-01.html",
+    "license": "Public Domain",
+    "chars": 54535,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0398-01.html",
+    "license": "Public Domain",
+    "chars": 14671,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0437-01.html",
+    "license": "Public Domain",
+    "chars": 6458,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0486-01.html",
+    "license": "Public Domain",
+    "chars": 16055,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0533-01.html",
+    "license": "Public Domain",
+    "chars": 11939,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0570-01.html",
+    "license": "Public Domain",
+    "chars": 41309,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0595-01.html",
+    "license": "Public Domain",
+    "chars": 2814,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0613-01.html",
+    "license": "Public Domain",
+    "chars": 14869,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0630-01.html",
+    "license": "Public Domain",
+    "chars": 2898,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0650-01.html",
+    "license": "Public Domain",
+    "chars": 9091,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0667-01.html",
+    "license": "Public Domain",
+    "chars": 11943,
+    "split": "test"
+   },
+   {
+    "id": "f2d_476/html/0715-01.html",
+    "license": "Public Domain",
+    "chars": 13344,
+    "split": "val"
+   },
+   {
+    "id": "f2d_476/html/0755-01.html",
+    "license": "Public Domain",
+    "chars": 43073,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0795-01.html",
+    "license": "Public Domain",
+    "chars": 28687,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0850-01.html",
+    "license": "Public Domain",
+    "chars": 18193,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0907-01.html",
+    "license": "Public Domain",
+    "chars": 9509,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0938-01.html",
+    "license": "Public Domain",
+    "chars": 3132,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0958-01.html",
+    "license": "Public Domain",
+    "chars": 4148,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0970-01.html",
+    "license": "Public Domain",
+    "chars": 4543,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/0981-01.html",
+    "license": "Public Domain",
+    "chars": 811,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1004-01.html",
+    "license": "Public Domain",
+    "chars": 4456,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1046-01.html",
+    "license": "Public Domain",
+    "chars": 13101,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1088-01.html",
+    "license": "Public Domain",
+    "chars": 7086,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1152-01.html",
+    "license": "Public Domain",
+    "chars": 42142,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1204-01.html",
+    "license": "Public Domain",
+    "chars": 21107,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1271-01.html",
+    "license": "Public Domain",
+    "chars": 12509,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1284-01.html",
+    "license": "Public Domain",
+    "chars": 1353,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1288-01.html",
+    "license": "Public Domain",
+    "chars": 1662,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1351-01.html",
+    "license": "Public Domain",
+    "chars": 9970,
+    "split": "train"
+   },
+   {
+    "id": "f2d_476/html/1375-01.html",
+    "license": "Public Domain",
+    "chars": 1966,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0008-01.html",
+    "license": "Public Domain",
+    "chars": 14196,
+    "split": "test"
+   },
+   {
+    "id": "f2d_477/html/0045-01.html",
+    "license": "Public Domain",
+    "chars": 10714,
+    "split": "val"
+   },
+   {
+    "id": "f2d_477/html/0073-01.html",
+    "license": "Public Domain",
+    "chars": 8493,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0113-01.html",
+    "license": "Public Domain",
+    "chars": 5323,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0126-02.html",
+    "license": "Public Domain",
+    "chars": 3580,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0138-01.html",
+    "license": "Public Domain",
+    "chars": 1252,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0177-01.html",
+    "license": "Public Domain",
+    "chars": 71105,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0236-01.html",
+    "license": "Public Domain",
+    "chars": 13699,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0289-01.html",
+    "license": "Public Domain",
+    "chars": 8799,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0323-01.html",
+    "license": "Public Domain",
+    "chars": 8065,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0361-01.html",
+    "license": "Public Domain",
+    "chars": 23793,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0399-01.html",
+    "license": "Public Domain",
+    "chars": 7345,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0454-01.html",
+    "license": "Public Domain",
+    "chars": 4038,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0526-01.html",
+    "license": "Public Domain",
+    "chars": 14791,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0546-01.html",
+    "license": "Public Domain",
+    "chars": 3624,
+    "split": "train"
+   },
+   {
+    "id": "f2d_477/html/0560-01.html",
+    "license": "Public Domain",
+    "chars": 2239,
+    "split": "train"
+   }
+  ],
+  "train": {
+   "docs": 122,
+   "chars": 1837723,
+   "sha256": "3357eb22e412c02c16020930595e08fe18baeeb7919457cde65c99d7bda2201a"
+  },
+  "val": {
+   "docs": 7,
+   "chars": 61827,
+   "sha256": "67d0bc442d7092b00dc6a486e705f7c5d76dc2f8c459b88b966ccb2f7b817ce4"
+  },
+  "test": {
+   "docs": 7,
+   "chars": 101121,
+   "sha256": "5a60c960c5d3219bc8335053eca5914e8bb7744d5f3830057c0a37db27c570d4"
+  }
+ },
+ "python": {
+  "source": "Python 3.11.15 standard library",
+  "docs_used": 140,
+  "licence_labels": {
+   "PSF-2.0": 140
+  },
+  "docs": [
+   {
+    "id": "asyncio/events.py",
+    "license": "PSF-2.0",
+    "chars": 28641,
+    "split": "test"
+   },
+   {
+    "id": "curses/has_key.py",
+    "license": "PSF-2.0",
+    "chars": 5634,
+    "split": "val"
+   },
+   {
+    "id": "wsgiref/validate.py",
+    "license": "PSF-2.0",
+    "chars": 15097,
+    "split": "train"
+   },
+   {
+    "id": "distutils/command/sdist.py",
+    "license": "PSF-2.0",
+    "chars": 19005,
+    "split": "train"
+   },
+   {
+    "id": "distutils/file_util.py",
+    "license": "PSF-2.0",
+    "chars": 8148,
+    "split": "train"
+   },
+   {
+    "id": "_collections_abc.py",
+    "license": "PSF-2.0",
+    "chars": 30193,
+    "split": "train"
+   },
+   {
+    "id": "pathlib.py",
+    "license": "PSF-2.0",
+    "chars": 48566,
+    "split": "train"
+   },
+   {
+    "id": "locale.py",
+    "license": "PSF-2.0",
+    "chars": 79095,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/dynoption.py",
+    "license": "PSF-2.0",
+    "chars": 1993,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/coroutines.py",
+    "license": "PSF-2.0",
+    "chars": 3400,
+    "split": "train"
+   },
+   {
+    "id": "encodings/cp1255.py",
+    "license": "PSF-2.0",
+    "chars": 12466,
+    "split": "train"
+   },
+   {
+    "id": "distutils/debug.py",
+    "license": "PSF-2.0",
+    "chars": 139,
+    "split": "train"
+   },
+   {
+    "id": "distutils/command/clean.py",
+    "license": "PSF-2.0",
+    "chars": 2776,
+    "split": "train"
+   },
+   {
+    "id": "re/_casefix.py",
+    "license": "PSF-2.0",
+    "chars": 5211,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/multicall.py",
+    "license": "PSF-2.0",
+    "chars": 18652,
+    "split": "train"
+   },
+   {
+    "id": "ensurepip/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 9651,
+    "split": "train"
+   },
+   {
+    "id": "encodings/cp1254.py",
+    "license": "PSF-2.0",
+    "chars": 13502,
+    "split": "train"
+   },
+   {
+    "id": "distutils/command/bdist.py",
+    "license": "PSF-2.0",
+    "chars": 5333,
+    "split": "train"
+   },
+   {
+    "id": "xml/dom/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 4019,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_unicode.py",
+    "license": "PSF-2.0",
+    "chars": 1256,
+    "split": "train"
+   },
+   {
+    "id": "encodings/iso8859_4.py",
+    "license": "PSF-2.0",
+    "chars": 13376,
+    "split": "test"
+   },
+   {
+    "id": "chunk.py",
+    "license": "PSF-2.0",
+    "chars": 5500,
+    "split": "val"
+   },
+   {
+    "id": "__phello__/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 97,
+    "split": "train"
+   },
+   {
+    "id": "distutils/config.py",
+    "license": "PSF-2.0",
+    "chars": 4951,
+    "split": "train"
+   },
+   {
+    "id": "pdb.py",
+    "license": "PSF-2.0",
+    "chars": 64173,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/autocomplete_w.py",
+    "license": "PSF-2.0",
+    "chars": 20863,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/tooltip.py",
+    "license": "PSF-2.0",
+    "chars": 6471,
+    "split": "train"
+   },
+   {
+    "id": "_sysconfigdata_x86_64_conda_cos6_linux_gnu.py",
+    "license": "PSF-2.0",
+    "chars": 54750,
+    "split": "train"
+   },
+   {
+    "id": "encodings/cp864.py",
+    "license": "PSF-2.0",
+    "chars": 33663,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_intern.py",
+    "license": "PSF-2.0",
+    "chars": 1144,
+    "split": "train"
+   },
+   {
+    "id": "email/mime/multipart.py",
+    "license": "PSF-2.0",
+    "chars": 1619,
+    "split": "train"
+   },
+   {
+    "id": "encodings/cp720.py",
+    "license": "PSF-2.0",
+    "chars": 13686,
+    "split": "train"
+   },
+   {
+    "id": "this.py",
+    "license": "PSF-2.0",
+    "chars": 1003,
+    "split": "train"
+   },
+   {
+    "id": "encodings/idna.py",
+    "license": "PSF-2.0",
+    "chars": 9098,
+    "split": "train"
+   },
+   {
+    "id": "distutils/command/build.py",
+    "license": "PSF-2.0",
+    "chars": 5767,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_exitfunc.py",
+    "license": "PSF-2.0",
+    "chars": 2495,
+    "split": "train"
+   },
+   {
+    "id": "encodings/utf_16_le.py",
+    "license": "PSF-2.0",
+    "chars": 1037,
+    "split": "train"
+   },
+   {
+    "id": "email/mime/audio.py",
+    "license": "PSF-2.0",
+    "chars": 3094,
+    "split": "train"
+   },
+   {
+    "id": "tabnanny.py",
+    "license": "PSF-2.0",
+    "chars": 11299,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/base_futures.py",
+    "license": "PSF-2.0",
+    "chars": 2004,
+    "split": "train"
+   },
+   {
+    "id": "xmlrpc/server.py",
+    "license": "PSF-2.0",
+    "chars": 36867,
+    "split": "test"
+   },
+   {
+    "id": "multiprocessing/spawn.py",
+    "license": "PSF-2.0",
+    "chars": 9644,
+    "split": "val"
+   },
+   {
+    "id": "email/iterators.py",
+    "license": "PSF-2.0",
+    "chars": 2129,
+    "split": "train"
+   },
+   {
+    "id": "fractions.py",
+    "license": "PSF-2.0",
+    "chars": 28667,
+    "split": "train"
+   },
+   {
+    "id": "ctypes/macholib/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 154,
+    "split": "train"
+   },
+   {
+    "id": "genericpath.py",
+    "license": "PSF-2.0",
+    "chars": 5246,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/pgen2/tokenize.py",
+    "license": "PSF-2.0",
+    "chars": 21119,
+    "split": "train"
+   },
+   {
+    "id": "importlib/resources/simple.py",
+    "license": "PSF-2.0",
+    "chars": 3123,
+    "split": "train"
+   },
+   {
+    "id": "socket.py",
+    "license": "PSF-2.0",
+    "chars": 37557,
+    "split": "train"
+   },
+   {
+    "id": "importlib/resources/abc.py",
+    "license": "PSF-2.0",
+    "chars": 4571,
+    "split": "train"
+   },
+   {
+    "id": "html/parser.py",
+    "license": "PSF-2.0",
+    "chars": 20850,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_isinstance.py",
+    "license": "PSF-2.0",
+    "chars": 1608,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/btm_utils.py",
+    "license": "PSF-2.0",
+    "chars": 9945,
+    "split": "train"
+   },
+   {
+    "id": "multiprocessing/resource_sharer.py",
+    "license": "PSF-2.0",
+    "chars": 5145,
+    "split": "train"
+   },
+   {
+    "id": "multiprocessing/popen_forkserver.py",
+    "license": "PSF-2.0",
+    "chars": 2230,
+    "split": "train"
+   },
+   {
+    "id": "encodings/tis_620.py",
+    "license": "PSF-2.0",
+    "chars": 12300,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/debugger.py",
+    "license": "PSF-2.0",
+    "chars": 20991,
+    "split": "train"
+   },
+   {
+    "id": "quopri.py",
+    "license": "PSF-2.0",
+    "chars": 7268,
+    "split": "train"
+   },
+   {
+    "id": "imghdr.py",
+    "license": "PSF-2.0",
+    "chars": 3952,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_xreadlines.py",
+    "license": "PSF-2.0",
+    "chars": 689,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/pgen2/pgen.py",
+    "license": "PSF-2.0",
+    "chars": 13830,
+    "split": "test"
+   },
+   {
+    "id": "encodings/iso8859_8.py",
+    "license": "PSF-2.0",
+    "chars": 11036,
+    "split": "val"
+   },
+   {
+    "id": "encodings/iso8859_11.py",
+    "license": "PSF-2.0",
+    "chars": 12335,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/pathbrowser.py",
+    "license": "PSF-2.0",
+    "chars": 3093,
+    "split": "train"
+   },
+   {
+    "id": "distutils/text_file.py",
+    "license": "PSF-2.0",
+    "chars": 12483,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 156,
+    "split": "train"
+   },
+   {
+    "id": "re/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 15889,
+    "split": "train"
+   },
+   {
+    "id": "importlib/metadata/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 31109,
+    "split": "train"
+   },
+   {
+    "id": "filecmp.py",
+    "license": "PSF-2.0",
+    "chars": 10178,
+    "split": "train"
+   },
+   {
+    "id": "concurrent/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 38,
+    "split": "train"
+   },
+   {
+    "id": "dbm/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 5882,
+    "split": "train"
+   },
+   {
+    "id": "random.py",
+    "license": "PSF-2.0",
+    "chars": 32162,
+    "split": "train"
+   },
+   {
+    "id": "distutils/archive_util.py",
+    "license": "PSF-2.0",
+    "chars": 8572,
+    "split": "train"
+   },
+   {
+    "id": "distutils/command/install_lib.py",
+    "license": "PSF-2.0",
+    "chars": 8397,
+    "split": "train"
+   },
+   {
+    "id": "re/_compiler.py",
+    "license": "PSF-2.0",
+    "chars": 26089,
+    "split": "train"
+   },
+   {
+    "id": "encodings/iso8859_13.py",
+    "license": "PSF-2.0",
+    "chars": 13271,
+    "split": "train"
+   },
+   {
+    "id": "encodings/iso8859_10.py",
+    "license": "PSF-2.0",
+    "chars": 13589,
+    "split": "train"
+   },
+   {
+    "id": "zoneinfo/_tzpath.py",
+    "license": "PSF-2.0",
+    "chars": 5096,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/query.py",
+    "license": "PSF-2.0",
+    "chars": 15067,
+    "split": "train"
+   },
+   {
+    "id": "types.py",
+    "license": "PSF-2.0",
+    "chars": 10067,
+    "split": "train"
+   },
+   {
+    "id": "tkinter/messagebox.py",
+    "license": "PSF-2.0",
+    "chars": 3861,
+    "split": "test"
+   },
+   {
+    "id": "encodings/cp869.py",
+    "license": "PSF-2.0",
+    "chars": 32965,
+    "split": "val"
+   },
+   {
+    "id": "encodings/unicode_escape.py",
+    "license": "PSF-2.0",
+    "chars": 1304,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_has_key.py",
+    "license": "PSF-2.0",
+    "chars": 3196,
+    "split": "train"
+   },
+   {
+    "id": "copy.py",
+    "license": "PSF-2.0",
+    "chars": 8681,
+    "split": "train"
+   },
+   {
+    "id": "distutils/filelist.py",
+    "license": "PSF-2.0",
+    "chars": 12832,
+    "split": "train"
+   },
+   {
+    "id": "distutils/dist.py",
+    "license": "PSF-2.0",
+    "chars": 50385,
+    "split": "train"
+   },
+   {
+    "id": "encodings/cp437.py",
+    "license": "PSF-2.0",
+    "chars": 34564,
+    "split": "train"
+   },
+   {
+    "id": "tkinter/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 172803,
+    "split": "train"
+   },
+   {
+    "id": "encodings/cp865.py",
+    "license": "PSF-2.0",
+    "chars": 34618,
+    "split": "train"
+   },
+   {
+    "id": "ctypes/_aix.py",
+    "license": "PSF-2.0",
+    "chars": 12575,
+    "split": "train"
+   },
+   {
+    "id": "dbm/dumb.py",
+    "license": "PSF-2.0",
+    "chars": 11594,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/timeouts.py",
+    "license": "PSF-2.0",
+    "chars": 5321,
+    "split": "train"
+   },
+   {
+    "id": "encodings/iso2022_jp_ext.py",
+    "license": "PSF-2.0",
+    "chars": 1069,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/redirector.py",
+    "license": "PSF-2.0",
+    "chars": 6777,
+    "split": "train"
+   },
+   {
+    "id": "encodings/iso2022_jp.py",
+    "license": "PSF-2.0",
+    "chars": 1053,
+    "split": "train"
+   },
+   {
+    "id": "email/mime/application.py",
+    "license": "PSF-2.0",
+    "chars": 1321,
+    "split": "train"
+   },
+   {
+    "id": "encodings/iso8859_9.py",
+    "license": "PSF-2.0",
+    "chars": 13156,
+    "split": "train"
+   },
+   {
+    "id": "html/entities.py",
+    "license": "PSF-2.0",
+    "chars": 75383,
+    "split": "train"
+   },
+   {
+    "id": "crypt.py",
+    "license": "PSF-2.0",
+    "chars": 3913,
+    "split": "train"
+   },
+   {
+    "id": "urllib/error.py",
+    "license": "PSF-2.0",
+    "chars": 2415,
+    "split": "test"
+   },
+   {
+    "id": "encodings/iso8859_14.py",
+    "license": "PSF-2.0",
+    "chars": 13652,
+    "split": "val"
+   },
+   {
+    "id": "encodings/big5hkscs.py",
+    "license": "PSF-2.0",
+    "chars": 1039,
+    "split": "train"
+   },
+   {
+    "id": "encodings/iso8859_15.py",
+    "license": "PSF-2.0",
+    "chars": 13212,
+    "split": "train"
+   },
+   {
+    "id": "multiprocessing/process.py",
+    "license": "PSF-2.0",
+    "chars": 12139,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/base_events.py",
+    "license": "PSF-2.0",
+    "chars": 75384,
+    "split": "train"
+   },
+   {
+    "id": "secrets.py",
+    "license": "PSF-2.0",
+    "chars": 2028,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_except.py",
+    "license": "PSF-2.0",
+    "chars": 3344,
+    "split": "train"
+   },
+   {
+    "id": "codecs.py",
+    "license": "PSF-2.0",
+    "chars": 37150,
+    "split": "train"
+   },
+   {
+    "id": "email/base64mime.py",
+    "license": "PSF-2.0",
+    "chars": 3551,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/config_key.py",
+    "license": "PSF-2.0",
+    "chars": 15230,
+    "split": "train"
+   },
+   {
+    "id": "keyword.py",
+    "license": "PSF-2.0",
+    "chars": 1061,
+    "split": "train"
+   },
+   {
+    "id": "nntplib.py",
+    "license": "PSF-2.0",
+    "chars": 41087,
+    "split": "train"
+   },
+   {
+    "id": "py_compile.py",
+    "license": "PSF-2.0",
+    "chars": 7837,
+    "split": "train"
+   },
+   {
+    "id": "distutils/_msvccompiler.py",
+    "license": "PSF-2.0",
+    "chars": 20404,
+    "split": "train"
+   },
+   {
+    "id": "encodings/utf_32.py",
+    "license": "PSF-2.0",
+    "chars": 5129,
+    "split": "train"
+   },
+   {
+    "id": "sched.py",
+    "license": "PSF-2.0",
+    "chars": 6351,
+    "split": "train"
+   },
+   {
+    "id": "lib2to3/fixes/fix_print.py",
+    "license": "PSF-2.0",
+    "chars": 2844,
+    "split": "train"
+   },
+   {
+    "id": "encodings/kz1048.py",
+    "license": "PSF-2.0",
+    "chars": 13723,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/runners.py",
+    "license": "PSF-2.0",
+    "chars": 6842,
+    "split": "train"
+   },
+   {
+    "id": "encodings/ptcp154.py",
+    "license": "PSF-2.0",
+    "chars": 14015,
+    "split": "test"
+   },
+   {
+    "id": "idlelib/calltip.py",
+    "license": "PSF-2.0",
+    "chars": 7267,
+    "split": "val"
+   },
+   {
+    "id": "lib2to3/fixes/fix_funcattrs.py",
+    "license": "PSF-2.0",
+    "chars": 644,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/history.py",
+    "license": "PSF-2.0",
+    "chars": 4065,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/trsock.py",
+    "license": "PSF-2.0",
+    "chars": 2475,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/searchengine.py",
+    "license": "PSF-2.0",
+    "chars": 7415,
+    "split": "train"
+   },
+   {
+    "id": "curses/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 3369,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/util.py",
+    "license": "PSF-2.0",
+    "chars": 731,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/staggered.py",
+    "license": "PSF-2.0",
+    "chars": 5992,
+    "split": "train"
+   },
+   {
+    "id": "distutils/command/install_egg_info.py",
+    "license": "PSF-2.0",
+    "chars": 2603,
+    "split": "train"
+   },
+   {
+    "id": "idlelib/sidebar.py",
+    "license": "PSF-2.0",
+    "chars": 20338,
+    "split": "train"
+   },
+   {
+    "id": "urllib/__init__.py",
+    "license": "PSF-2.0",
+    "chars": 0,
+    "split": "train"
+   },
+   {
+    "id": "importlib/machinery.py",
+    "license": "PSF-2.0",
+    "chars": 880,
+    "split": "train"
+   },
+   {
+    "id": "sre_parse.py",
+    "license": "PSF-2.0",
+    "chars": 229,
+    "split": "train"
+   },
+   {
+    "id": "encodings/zlib_codec.py",
+    "license": "PSF-2.0",
+    "chars": 2204,
+    "split": "train"
+   },
+   {
+    "id": "contextvars.py",
+    "license": "PSF-2.0",
+    "chars": 129,
+    "split": "train"
+   },
+   {
+    "id": "sndhdr.py",
+    "license": "PSF-2.0",
+    "chars": 7448,
+    "split": "train"
+   },
+   {
+    "id": "importlib/metadata/_itertools.py",
+    "license": "PSF-2.0",
+    "chars": 2068,
+    "split": "train"
+   },
+   {
+    "id": "asyncio/__main__.py",
+    "license": "PSF-2.0",
+    "chars": 3379,
+    "split": "train"
+   },
+   {
+    "id": "doctest.py",
+    "license": "PSF-2.0",
+    "chars": 106297,
+    "split": "train"
+   }
+  ],
+  "train": {
+   "docs": 126,
+   "chars": 1816024,
+   "sha256": "a3427fcb3101d51ae498233980773bf6433ad756f908e8ea553f90074a7dad1f",
+   "sha256_as_run": "a564d2b1894ec6871fae8e342315f1844fc9ca1bd66d0a52a190b4aa36b52706",
+   "note": "233 build-machine paths on 231 lines of _sysconfigdata_x86_64_conda_cos6_linux_gnu.py were replaced by neutral paths of the same length; sha256_as_run is the file the report's runs were trained on"
+  },
+  "val": {
+   "docs": 7,
+   "chars": 85704,
+   "sha256": "790bce8575b7f6991990ea892787958403ee75563561bf4bf411d882878929c5"
+  },
+  "test": {
+   "docs": 7,
+   "chars": 113011,
+   "sha256": "b2a4be32c052e89a244d1257232833fda9c1a0e2857595a8b122f9f6a4908f35"
+  }
+ }
+}

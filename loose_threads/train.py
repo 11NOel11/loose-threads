@@ -9,7 +9,11 @@ batches from its own seeded stream, so it sees the same batches in every unit.
               proportional to training-text size; repeated until each party has done --steps steps. A new AdamW
               is built every round, as in Tapestry's proof-of-concept node; with --keep-opt each party keeps
               its own AdamW (moment estimates and step count) across rounds instead, to measure what the reset
-              costs.
+              costs. --rewarm N scales the learning rate up linearly over the first N steps of every round,
+              which tests whether a reset hurts only because the fresh AdamW starts without a warm-up.
+              --keep-only m or v keeps just one of Adam's moments (with its own step count, optim.SplitAdam) and
+              resets the other every round, to find which one the reset cost comes from. --log-update records
+              the size of every update (L2 norm of the change in all weights) for each party.
 The learning rate follows one schedule per party over its --steps steps (100 warm-up steps, then cosine), so a
 party's schedule is the same alone or in the consortium. For --arch ngram, merging adds counts, which is exact,
 so the merged n-gram is the pooled one and only local and pooled units exist.
@@ -34,6 +38,7 @@ from .data import DATA_DIR, SPLITS, build_parties
 from .merge import merge, remove_own
 from .models import SEQ, VOCAB, build
 from .ngram import ASCII, CharNGram
+from .optim import SplitAdam
 
 DEFAULT_CORPORA = "python,gutenberg,legal"
 BATCH = 32
@@ -66,6 +71,19 @@ def parse_args(argv=None):
         action="store_true",
         help="consortium units: each party keeps its own optimizer state across merges instead of a new AdamW",
     )
+    p.add_argument(
+        "--rewarm",
+        type=int,
+        default=0,
+        help="consortium units: linear learning-rate warm-up over the first N steps of every round (0: none)",
+    )
+    p.add_argument(
+        "--keep-only",
+        choices=["m", "v"],
+        default=None,
+        help="consortium units: each party keeps only this Adam moment (and its step count) across merges",
+    )
+    p.add_argument("--log-update", action="store_true", help="record the L2 norm of every weight update, per party")
     p.add_argument(
         "--track-every",
         type=int,
@@ -105,6 +123,12 @@ def unit_id(a) -> str:
         parts.append(f"trk{a.track_every}")
     if a.keep_opt:
         parts.append("keepopt")
+    if a.rewarm:
+        parts.append(f"rw{a.rewarm}")
+    if a.keep_only:
+        parts.append(f"keep{a.keep_only}")
+    if a.log_update:
+        parts.append("lu")
     return "-".join(parts)
 
 
@@ -126,18 +150,24 @@ def batch_loss(model, data, gen):
     return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
 
 
-def train_steps(model, opt, sources, first_step, n, total, peak):
+def train_steps(model, opt, sources, first_step, n, total, peak, rewarm=0, log=None):
     """n optimizer steps. `sources` is a list of (data, generator, weight); each step draws one batch from every
-    source and minimises the weighted sum of their losses."""
+    source and minimises the weighted sum of their losses. rewarm > 0 scales the learning rate by
+    min(1, i / rewarm) on the i-th of these n steps. If `log` is a list, the L2 norm of each step's change in all
+    weights is appended to it."""
     model.train()
+    params = list(model.parameters())
     for step in range(first_step, first_step + n):
         for g in opt.param_groups:
-            g["lr"] = lr_at(step, total, peak)
+            g["lr"] = lr_at(step, total, peak) * (min(1.0, (step - first_step + 1) / rewarm) if rewarm else 1.0)
         loss = sum(w * batch_loss(model, data, gen) for data, gen, w in sources)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        before = [q.detach().clone() for q in params] if log is not None else None
         opt.step()
+        if log is not None:
+            log.append(math.sqrt(sum((q.detach() - b).pow(2).sum().item() for q, b in zip(params, before))))
 
 
 @torch.no_grad()
@@ -227,14 +257,21 @@ def run_torch(a, parties, secret, device):
         current = {k: v.clone() for k, v in model.state_dict().items()}
         # load_state_dict copies into the same parameter tensors, so a party's optimizer stays tied to the model's
         # parameters across rounds and its moments simply continue from where that party left off.
-        party_opts = [new_opt() for _ in parties] if a.keep_opt else None
+        if a.keep_only:
+            party_opts = [SplitAdam(model.parameters(), lr=peak) for _ in parties]
+        else:
+            party_opts = [new_opt() for _ in parties] if a.keep_opt else None
+        updates = [[] for _ in parties] if a.log_update else None
         rounds = []
         for r in range(a.steps // a.H):
             ends = []
             for i in range(len(parties)):
                 model.load_state_dict(current)
-                opt = party_opts[i] if a.keep_opt else new_opt()
-                train_steps(model, opt, [(train[i], gens[i], 1.0)], r * a.H + 1, a.H, a.steps, peak)
+                opt = party_opts[i] if party_opts else new_opt()
+                if a.keep_only:
+                    opt.forget("v" if a.keep_only == "m" else "m")
+                log = updates[i] if updates else None
+                train_steps(model, opt, [(train[i], gens[i], 1.0)], r * a.H + 1, a.H, a.steps, peak, a.rewarm, log)
                 ends.append({k: v.clone() for k, v in model.state_dict().items()})
             last_start, current = current, merge(current, ends, sizes)
             done = (r + 1) * a.H
@@ -263,6 +300,8 @@ def run_torch(a, parties, secret, device):
         result["canary"] = canary.measure_torch(model, secret, device, codec.encode)
     if a.kind in ("local", "pooled") and track:
         result["track"] = track
+    if a.kind == "consortium" and a.log_update:
+        result["update_norm"] = [[round(x, 7) for x in u] for u in updates]
     if a.kind == "consortium" and a.k > 0:
         result["rounds"] = rounds
         result["insider"] = rounds[-1]["insider"]  # the final round, as before
@@ -325,6 +364,12 @@ def main(argv=None):
         raise SystemExit("n-gram merging is exact: use --kind pooled for the merged n-gram")
     if a.keep_opt and (a.kind != "consortium" or a.arch == "ngram"):
         raise SystemExit("--keep-opt only applies to neural consortium units (other units never reset the optimizer)")
+    if (a.keep_only or a.log_update) and (a.kind != "consortium" or a.arch == "ngram"):
+        raise SystemExit("--keep-only and --log-update only apply to neural consortium units")
+    if a.keep_only and a.keep_opt:
+        raise SystemExit("--keep-only keeps one moment, --keep-opt keeps both: pick one")
+    if a.rewarm and (a.kind != "consortium" or a.arch == "ngram" or not 0 < a.rewarm <= a.H):
+        raise SystemExit("--rewarm only applies to neural consortium units and must be at most --H")
     uid = unit_id(a)
     out_json = os.path.join(a.out, "results", uid + ".json")
     if os.path.exists(out_json):

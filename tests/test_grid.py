@@ -35,3 +35,40 @@ def test_followup_is_the_canary_runs_with_tracking():
     assert len(lines) == 2 * 3 * (2 + 8)
     assert sum("--track-every 100" in line for line in lines) == 12
     assert all("--k 0" not in line for line in lines)
+
+
+def test_optstate_units_mirror_the_consortium_grid_with_kept_optimizers():
+    from loose_threads.grid import optstate_units
+
+    tuned = {a: {"lr": 0.001} for a in ("lstm", "tf", "tf-bpe")}
+    units = optstate_units(tuned)
+    consortium = [u for u in units if "--kind consortium" in u]
+    assert all("--keep-opt" in u for u in consortium)
+    assert len(consortium) == 3 * 3 * (4 * 3 + 4 + 4)  # archs x seeds x (H x k, small, mixed)
+    tracked = [u for u in units if "--track-every 100" in u]
+    assert len(tracked) == 3 * 2 and all("--arch tf-bpe" in u for u in tracked)
+    assert len(set(units)) == len(units)
+
+
+def test_k1_units_sweep_lr_for_both_arms_and_restart_the_warm_up():
+    units = grid.k1_units({"tf": {"lr": 0.00785}})
+    assert len(units) == 29 and len(set(units)) == 29
+    sweep = [u for u in units if "--seed 0" in u and "--rewarm" not in u]
+    assert len(sweep) == 20 and sum("--keep-opt" in u for u in sweep) == 10
+    assert all("--kind consortium --arch tf --H 10 --k 0" in u for u in units)
+    rewarm = [u for u in units if "--rewarm" in u]
+    assert len(rewarm) == 9 and all("--lr 0.00785" in u and "--keep-opt" not in u for u in rewarm)
+    assert "--lr 0.00785" in " ".join(sweep)  # the tuned lr is one of the sweep points, so the arms share a point
+
+
+def test_mech_units_cover_every_optimizer_arm_and_log_updates():
+    units = grid.mech_units({"tf": {"lr": 0.00785}})
+    assert len(units) == 25 and len(set(units)) == 25
+    assert all("--arch tf --k 0 --lr 0.00785 --log-update" in u for u in units)
+    for h in (10, 500):
+        at = [u for u in units if f"--H {h} " in u and "--rewarm" not in u]
+        assert len(at) == 12
+        for arm in ("--keep-opt", "--keep-only m", "--keep-only v"):
+            assert sum(arm in u for u in at) == 3
+    ids = {train.unit_id(train.parse_args([*u.split(), "--out", "x"])) for u in units}
+    assert len(ids) == 25  # every unit writes its own result file
