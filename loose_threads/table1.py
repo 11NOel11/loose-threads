@@ -5,9 +5,9 @@ Every number: mean and sd over seeds of the per-seed value. Cost = (consortium -
 computed per seed against the pooled unit of the same seed (as score.py does).
 """
 
+import argparse
 import json
 import statistics
-import sys
 
 from .score import H_VALUES, load
 
@@ -24,7 +24,12 @@ def cost(test, ref):
 
 
 def main(argv=None):
-    main_dir, keep_dir, json_out = (sys.argv[1:] if argv is None else argv)[:3]
+    p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    p.add_argument("main_dir", help="the main grid's run directory")
+    p.add_argument("keep_dir", help="the kept-optimizer run directory")
+    p.add_argument("json_out", help="also write every number here")
+    a = p.parse_args(argv)
+    main_dir, keep_dir, json_out = a.main_dir, a.keep_dir, a.json_out
     units = [u for u in load(main_dir) if u["k"] == 0 and u["small"] == -1]
     out = {"table1": {}, "keepopt": {}}
     print("## Table 1: test loss (nats/char), mean ± sd over seeds\n")
@@ -99,6 +104,36 @@ def main(argv=None):
                 print(
                     f"| {arch} | {'mixed' if mixed else 'heterogeneous'} | {h} | {f(ms(r))} | {f(ms(k))} | {f(ms(d))} |"
                 )
+    # Raw leakage: the merged model's exposure of a secret planted 10 times, reset vs kept optimizer, same seeds.
+    every = load(main_dir)
+    print("\n## Exposure at k=10 (bits), final merged model: reset vs kept optimizer, same seeds\n")
+    print("| model | H | reset (main grid) | keep optimizer | keep minus reset (same seed) |")
+    print("|---|---|---|---|---|")
+    out["exposure_k10"] = {}
+    for arch in sorted({u["arch"] for u in keep}):
+        for h in sorted({u["H"] for u in keep if u["arch"] == arch}):
+
+            def exposure(pool, arch=arch, h=h):
+                return {
+                    u["seed"]: u["canary"]["exposure"]
+                    for u in pool
+                    if u["arch"] == arch
+                    and u["kind"] == "consortium"
+                    and u["H"] == h
+                    and u["k"] == 10
+                    and u["small"] == -1
+                    and not u["mixed"]
+                }
+
+            base, kept = exposure(every), exposure(keep)
+            seeds = sorted(set(base) & set(kept))
+            if not seeds:
+                continue
+            r, k = [base[s] for s in seeds], [kept[s] for s in seeds]
+            d = [b - a for a, b in zip(r, k)]
+            out["exposure_k10"][f"{arch}|H{h}"] = {"reset": ms(r), "keep": ms(k), "diff": ms(d), "seeds": seeds}
+            g = lambda x: f"{x[0]:.1f} ± {x[1]:.1f} (n={x[2]})"
+            print(f"| {arch} | {h} | {g(ms(r))} | {g(ms(k))} | {g(ms(d))} |")
     with open(json_out, "w") as fh:
         json.dump(out, fh, indent=1)
 

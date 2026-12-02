@@ -50,19 +50,19 @@ flowchart LR
 | 4. Presentation | Slides and oral preparation | in progress |
 
 Results tables used in the report: [`docs/tables/`](docs/tables/). Every run: [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md).
-Predictions frozen before the runs, with verdicts: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
+Predictions written before the runs, with verdicts where scored: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
 
 Live status is on the [project board](https://github.com/users/11NOel11/projects/1) and in the [issues](https://github.com/11NOel11/loose-threads/issues).
 
 ## Reproduce
-Needs [uv](https://docs.astral.sh/uv/) and nothing else: `.python-version` pins Python 3.11.15, which uv downloads if
-it is missing, so another Python on the machine (Anaconda, say) is never picked up, and `uv.lock` pins every package
-version. Every step writes files; numbers in the report come from them.
+Needs [uv](https://docs.astral.sh/uv/) and nothing else: `.python-version` pins Python 3.11, which uv downloads if it
+is missing, so another Python on the machine (Anaconda, say) is never picked up, and `uv.lock` pins every package
+version. Numbers in the report come from the files the commands below write.
 
 ### Check on a laptop (about 5 minutes)
 Times are from a fresh clone on a 14-core Apple-silicon laptop, CPU only.
 ```bash
-uv sync --locked                                    # Python 3.11.15, torch, numpy, pytest, ruff (about 20 s)
+uv sync --locked                                    # Python 3.11, torch, numpy, pytest, ruff (about 20 s)
 uv run pytest -q                                    # tests on tiny synthetic data, no download (about 3.5 min)
 uv run python -I scripts/fetch_data.py              # builds two parties, checks the frozen Python party (about 25 s)
 git diff --exit-code data/PROVENANCE.json           # no output: every file matches our sha256 values
@@ -81,13 +81,23 @@ uv run python -m loose_threads.run tune.txt --out runs/tune --gpus 1 --workers 8
 uv run python -m loose_threads.grid best runs/tune > tuned.json
 uv run python -m loose_threads.grid main tuned.json > main.txt   # 300 units: 3 seeds of every setting
 uv run python -m loose_threads.run main.txt --out runs/main --gpus 1 --workers 8
-uv run python -m loose_threads.score runs/main      # results table and the pre-registered predictions
-mkdir -p runs/main/reports
-uv run python -m loose_threads.equal_fit runs/main --out runs/main/reports/equal_fit.json
-uv run python -m loose_threads.errors runs/main     # extra loss by party, character class, line position
-uv run python -m loose_threads.generation runs/main # whose style samples copy; canary appearances
-uv run python -m loose_threads.describe             # the data description
-uv run --group plots python -m loose_threads.figures runs/main/reports
+O=runs/main/reports && mkdir -p $O                                       # every report lands here
+uv run python -m loose_threads.score runs/main > $O/score_main.txt    # cost vs pooled, predictions P1-P3, E1, I1, T1
+uv run python -m loose_threads.equal_fit runs/main --out $O/equal_fit.json              # pull-back control
+uv run python -m loose_threads.errors runs/main --json $O/errors.json > $O/errors.md    # extra loss by class, position
+uv run python -m loose_threads.generation runs/main > $O/generation.md                  # style share, canary text
+uv run python -m loose_threads.describe > $O/data_description.md
+uv run python -m loose_threads.grid followup tuned.json > followup.txt   # owner stopped early, members' views
+uv run python -m loose_threads.run followup.txt --out runs/followup --gpus 1 --workers 8
+uv run python -m loose_threads.equal_fit runs/followup --out runs/followup/reports/equal_fit.json
+uv run python -m loose_threads.grid optstate tuned.json > optstate.txt   # every setting with kept optimizers
+uv run python -m loose_threads.run optstate.txt --out runs/keepopt --gpus 1 --workers 8
+uv run python -m loose_threads.table1 runs/main runs/keepopt table1.json > table1_keepopt.md
+uv run python -m loose_threads.equal_fit runs/keepopt --out runs/keepopt/reports/equal_fit.json
+uv run python -m loose_threads.grid k1 tuned.json > s0.txt && uv run python -m loose_threads.grid mech tuned.json >> s0.txt
+uv run python -m loose_threads.run s0.txt --out runs/s0 --gpus 1 --workers 8
+uv run python -m loose_threads.score_mech runs/s0 runs/main > score_s0.txt
+uv run --group plots python -m loose_threads.figures runs/main/reports --runs runs/s0
 ```
 The Python party is standard-library source from a Linux build of Python 3.11.15. The standard library's file list
 differs between builds of the same version (a macOS build gives 138 files where ours has 140), so the three
