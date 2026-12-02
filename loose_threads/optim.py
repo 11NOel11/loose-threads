@@ -35,3 +35,17 @@ class SplitAdam(torch.optim.Optimizer):
         for s in self.state.values():
             s[moment].zero_()
             s["t" + moment] = 0
+
+
+def average_states(opts: list[SplitAdam], weights: list[float]) -> None:
+    """Replace every optimizer's moments by their weighted average over the optimizers (weights sum to 1), parameter
+    by parameter. The optimizers must drive the same parameters and have taken the same number of steps, so the
+    step counts already agree and the bias corrections stay exact."""
+    for p in opts[0].state:
+        states = [o.state[p] for o in opts]
+        if len({(s["tm"], s["tv"]) for s in states}) != 1:
+            raise ValueError("optimizers have taken different numbers of steps")
+        for key in ("m", "v"):
+            mean = sum(w * s[key] for w, s in zip(weights, states))
+            for s in states:
+                s[key].copy_(mean)

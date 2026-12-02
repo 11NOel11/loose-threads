@@ -246,7 +246,7 @@ def test_beta2_default_keeps_old_ids_and_appears_only_when_changed():
     assert train.unit_id(train.parse_args([*args, "--beta2", "0.95"])) == "consortium-tf-s0-k0-H10-beta2_0.95"
 
 
-@pytest.mark.parametrize("extra", [(), ("--keep-opt",), ("--keep-only", "m")])
+@pytest.mark.parametrize("extra", [(), ("--keep-opt",), ("--keep-only", "m"), ("--avg-opt",)])
 def test_beta2_reaches_the_optimizer(corpus, tmp_path, monkeypatch, extra):
     monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
     betas = []
@@ -280,3 +280,53 @@ def test_beta2_is_refused_for_ngram_units_and_outside_0_1(tmp_path):
     for args in bad:
         with pytest.raises(SystemExit):
             train.main([*args, "--out", str(tmp_path)])
+
+
+def test_avg_opt_with_one_party_is_the_kept_optimizer(corpus, tmp_path, monkeypatch):
+    """Averaging one party's Adam state with itself changes nothing, so the unit must match --keep-opt."""
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    out = {}
+    for name, flag in [("avg", "--avg-opt"), ("keep", "--keep-opt")]:
+        common = ["--kind", "consortium", "--arch", "lstm", "--no-ckpt", "--H", "2", "--steps", "6", "--threads", "1"]
+        train.main([*common, flag, "--corpora", "a", "--data-dir", corpus, "--out", str(tmp_path / name)])
+        (path,) = (tmp_path / name / "results").glob("*.json")
+        out[name] = json.loads(path.read_text())
+    assert out["avg"]["id"].endswith("avgopt")
+    assert out["avg"]["test"] == pytest.approx(out["keep"]["test"], rel=1e-5)
+
+
+def test_avg_opt_gives_every_party_the_same_state_after_a_merge(corpus, tmp_path, monkeypatch):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    seen = []
+    real = train.average_states
+
+    def spy(opts, weights):
+        real(opts, weights)
+        p = opts[0].param_groups[0]["params"][0]
+        seen.append((sum(weights), [o.state[p]["v"].clone() for o in opts]))
+
+    monkeypatch.setattr(train, "average_states", spy)
+    r = run(corpus, tmp_path, "--kind", "consortium", "--arch", "lstm", "--no-ckpt", "--H", "2", "--avg-opt")
+    assert len(seen) == 2 and r["id"].endswith("avgopt")  # 4 steps, H=2: two merges
+    for total, vs in seen:
+        assert total == pytest.approx(1.0) and len(vs) == 3
+        assert all(torch.equal(vs[0], v) for v in vs[1:]) and vs[0].abs().sum() > 0
+
+
+def test_avg_opt_and_warmup_are_refused_where_they_mean_nothing(tmp_path):
+    for args in [
+        ("--kind", "pooled", "--arch", "lstm", "--avg-opt"),
+        ("--kind", "consortium", "--arch", "lstm", "--avg-opt", "--keep-opt"),
+        ("--kind", "consortium", "--arch", "lstm", "--avg-opt", "--keep-only", "v"),
+        ("--kind", "pooled", "--arch", "lstm", "--warmup", "-1"),
+    ]:
+        with pytest.raises(SystemExit):
+            train.main([*args, "--out", str(tmp_path)])
+
+
+def test_warmup_length_is_a_setting_and_is_reset_by_the_next_unit(corpus, tmp_path, monkeypatch):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    r = run(corpus, tmp_path / "wu0", "--kind", "pooled", "--arch", "lstm", "--no-ckpt", "--warmup", "0")
+    assert r["id"].endswith("wu0") and train.lr_at(1, 10, 1.0) == pytest.approx(1.0)  # no warm-up: full rate at step 1
+    r = run(corpus, tmp_path / "default", "--kind", "pooled", "--arch", "lstm", "--no-ckpt")
+    assert "wu" not in r["id"] and train.lr_at(1, 3000, 1.0) == pytest.approx(0.01)

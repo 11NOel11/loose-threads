@@ -1,0 +1,63 @@
+## S1
+
+pooled tf: best lr by val 0.00785; mean test loss per lr: 0.00234=1.2583, 0.00298=1.2409, 0.00379=1.2294, 0.00483=1.2204, 0.00616=1.2172, 0.00785=1.2195, 0.01=1.2229
+pooled lstm: best lr by val 0.01; mean test loss per lr: 0.00298=1.2756, 0.00379=1.2681, 0.00483=1.2621, 0.00616=1.2573, 0.00785=1.2566, 0.01=1.2545
+
+tf het H=10 (cost vs pooled tf at its best lr, %):
+  reset      best lr 0.00379: cost 9.8 ± 0.7  | by lr: 0.00234:11.6, 0.00298:10.1, 0.00379:9.8, 0.00483:11.2, 0.00616:13.4, 0.00785:17.9, 0.01:24.3
+  keep       best lr 0.00616: cost 4.1 ± 0.0  | by lr: 0.00234:8.4, 0.00298:7.1, 0.00379:5.4, 0.00483:4.5, 0.00616:4.1, 0.00785:4.5, 0.01:4.2
+  rewarm10   best lr 0.01: cost 7.3 ± 0.4  | by lr: 0.00234:18.2, 0.00298:14.1, 0.00379:11.4, 0.00483:9.4, 0.00616:8.2, 0.00785:7.4, 0.01:7.3
+tf mixed H=10:
+  reset      best lr 0.00379: cost 6.9 ± 0.8  | by lr: 0.00234:8.4, 0.00298:6.9, 0.00379:6.9, 0.00483:7.9, 0.00616:10.8, 0.00785:14.7, 0.01:21.5
+  keep       best lr 0.00616: cost 2.3 ± 1.1  | by lr: 0.00234:6.4, 0.00298:4.2, 0.00379:2.9, 0.00483:2.4, 0.00616:2.3, 0.00785:2.6, 0.01:2.6
+  rewarm10   best lr 0.00785: cost 3.4 ± 0.3  | by lr: 0.00234:15.2, 0.00298:11.6, 0.00379:8.9, 0.00483:6.6, 0.00616:4.9, 0.00785:3.4, 0.01:4.2
+lstm het H=10:
+  reset      best lr 0.00483: cost 2.0 ± 0.2  | by lr: 0.00298:3.0, 0.00379:2.6, 0.00483:2.0, 0.00616:2.3, 0.00785:2.5, 0.01:2.8
+  keep       best lr 0.01: cost 2.0 ± 0.7  | by lr: 0.00298:4.2, 0.00379:3.7, 0.00483:3.3, 0.00616:2.8, 0.00785:2.8, 0.01:2.0
+tf het H=500:
+  reset      best lr 0.00379: cost 23.7 ± 0.8  | by lr: 0.00183:27.2, 0.00379:23.7, 0.00785:27.6
+  keep       best lr 0.00379: cost 21.7 ± 0.5  | by lr: 0.00183:25.7, 0.00379:21.7, 0.00785:23.6
+
+Verdicts
+A1 reset 8-11: 9.8 PASS; keep 3-5: 4.1 PASS; rewarm10 4-7: 7.3 FAIL
+A2 keep moves 0.4 points over lr>=0.00483 (<2: PASS); reset best lr 0.00379 (<=0.00483: PASS)
+A3 mixed reset-keep 4.6 (<=6) and keep 2.3 (<=3): PASS
+A4 lstm |reset-keep| 0.0 (<=2), reset 2.0, keep 2.0 (<4): PASS
+A5 pooled tf best-lr test 1.2195 vs 0.00785 1.2195: 0.00% (<1%: PASS)
+A6 H=500 lowest cost over any lr 21.7 (>=20: PASS)
+
+## S2
+
+avg-opt (cost vs pooled tf at its S1 best lr):
+tf het H=10:
+  avg        best lr 0.00616: cost 2.1 ± 0.6  | by lr: 0.00483:3.4, 0.00616:2.1, 0.00785:2.5, 0.01:2.6
+tf mixed H=10:
+  avg        best lr 0.00785: cost 1.7 ± 1.0  | by lr: 0.00483:1.4, 0.00616:2.1, 0.00785:1.7, 0.01:2.0
+tf het H=500:
+  avg        best lr 0.00785: cost 19.6 ± 1.1  | by lr: 0.00785:19.6
+tf mixed H=500:
+  avg        best lr 0.00785: cost 8.2 ± 1.4  | by lr: 0.00785:8.2
+keep-v + rewarm10, het H=10:
+  keep-v+rewarm10 best lr 0.00785: cost 6.1 ± 0.8  | by lr: 0.00785:6.1
+
+Verdicts
+C1 mixed avg-opt at its val-best lr 1.7 (<=1.5: FAIL; >3 is the stated fail); lowest test cost over the 4 lrs 1.4
+C1 het at lr 0.00483: avg 3.4 vs keep 4.5 -> PASS
+C1 het at lr 0.00616: avg 2.1 vs keep 4.1 -> PASS
+C1 het at lr 0.00785: avg 2.5 vs keep 4.5 -> PASS
+C1 het at lr 0.01: avg 2.6 vs keep 4.2 -> PASS
+C2 H=500 het avg 19.6 vs keep (S1, same lr) 23.6: diff -4.0 (within 2: FAIL)
+C3 keep-v+rewarm10 6.1 vs rewarm10 (S1, lr 0.00785) 7.4: diff -1.3 (within 1.5: PASS)
+
+C4 warm-up need = test(no warm-up)/test(warm-up 100) - 1, % (3 seeds):
+  tf: lr 0.00379: 2.6 ± 0.7, lr 0.00785: 9.2 ± 1.8, lr 0.01: 15.0 ± 1.4
+  tf-bpe: lr 0.00379: 0.6 ± 0.6, lr 0.00785: 3.9 ± 1.0, lr 0.01: 7.2 ± 1.5
+  lstm: lr 0.00379: -1.8 ± 0.5, lr 0.00616: 3.8 ± 3.2, lr 0.01: 2.8 ± 5.9
+  at tuned lr: {'tf': 9.171006239947658, 'tf-bpe': 3.921850383969616, 'lstm': 2.78144107543414}
+C4 tf>=5 and lstm<=1: FAIL; order lstm<tf-bpe<tf: PASS
+
+C5 small party (legal at a tenth), H=10, gain = (consortium - local on its tenth)/local on the legal party, %:
+  reset (main grid): -52.9 ± 0.3
+  keep: -58.7 ± 0.5
+  avg: -59.3 ± 0.4
+C5 keep and avg at least as large a gain as reset: PASS
