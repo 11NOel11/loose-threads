@@ -18,6 +18,7 @@ everywhere; "mean +- sd (n=3)" means over seeds.
 | `score_s0.txt` | `score_mech runs/s0 runs/main` | K1 learning-rate sweep and re-warm-up, keep one Adam moment, first-update size (K1, M1-M4) |
 | `errors.md`, `errors.json` | `errors runs/main --json errors.json` (2 Dec rerun, with the indent class and window position) | extra loss by party, character class and line position (Section 4) |
 | `generation.md` | `generation runs/main` | whose style samples copy; canary appearances (Section 6) |
+| `generation_study.md`, `generation_study.json` | `generation runs/main --study --json generation_study.json` (k=0 units only) | samples vs real text: character and 3-gram JS, distinct 4-grams, overlap with training text, own style (Section 6) |
 
 Pre-registered predictions and their verdicts: [`../PREREGISTRATION.md`](../PREREGISTRATION.md). Every run with
 its date, size and outcome: [`../EXPERIMENT_LOG.md`](../EXPERIMENT_LOG.md).
