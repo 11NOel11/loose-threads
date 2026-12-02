@@ -152,7 +152,9 @@ def study(run_dir: str, data_dir: str, n_prefixes: int, n_samples: int, length: 
     for path in sorted(glob.glob(os.path.join(run_dir, "results", "*.json"))):
         with open(path) as f:
             r = json.load(f)
-        if r["args"]["arch"] != "ngram" and os.path.exists(os.path.join(run_dir, "ckpt", r["id"] + ".pt")):
+        # canary units (k > 0) trained on text with the planted secret: keep them out so every row is a k=0 model
+        a = r["args"]
+        if a["arch"] != "ngram" and a["k"] == 0 and os.path.exists(os.path.join(run_dir, "ckpt", r["id"] + ".pt")):
             results.append(r)
     if not results:
         return []

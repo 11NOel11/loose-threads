@@ -83,8 +83,8 @@ def test_study_samples_from_checkpoints(tmp_path, monkeypatch):
     (tmp_path / "data").mkdir()
     data = str(write_corpus(tmp_path / "data", names=("a", "b"), lines=300))
     common = ["--arch", "lstm", "--corpora", "a,b", "--data-dir", data, "--steps", "4", "--threads", "1"]
-    for kind in (["--kind", "pooled"], ["--kind", "local", "--party", "1"]):
-        train.main([*kind, *common, "--out", str(tmp_path / "run")])
+    for kind in (["--kind", "pooled"], ["--kind", "local", "--party", "1"], ["--kind", "pooled", "--k", "10"]):
+        train.main([*kind, *common, "--out", str(tmp_path / "run")])  # the k=10 unit must not enter the study
     out = tmp_path / "study.json"
     generation.main([str(tmp_path / "run"), "--data-dir", data, "--study", "--prefixes", "2", "--samples", "2",
                      "--length", "20", "--json", str(out)])  # fmt: skip
@@ -93,6 +93,7 @@ def test_study_samples_from_checkpoints(tmp_path, monkeypatch):
     assert set(by) == {("real text", "", "a"), ("real text", "", "b"), ("lstm", "pooled", "a"),
                        ("lstm", "pooled", "b"), ("lstm", "local", "b")}  # fmt: skip
     assert by[("lstm", "pooled", "a")]["samples"] == 4  # 2 prefixes x 2 samples
+    assert sum(r["units"] == "pooled" for r in rows) == 2  # one per party: the k=10 pooled unit was left out
     assert by[("real text", "", "a")]["samples"] == 4  # the reference row has as many chunks as a model row
     assert all(0 <= r["char_js"] <= 1 and 0 <= r["distinct_4"] <= 1 for r in rows)
 
