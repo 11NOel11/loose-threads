@@ -161,6 +161,8 @@ def test_rewarm_is_refused_where_it_means_nothing(tmp_path):
     for args in [("--kind", "pooled", "--arch", "lstm"), ("--kind", "consortium", "--arch", "lstm", "--H", "2")]:
         with pytest.raises(SystemExit):
             train.main([*args, "--rewarm", "4", "--out", str(tmp_path)])
+    with pytest.raises(SystemExit):  # a negative length would give a negative learning rate
+        train.main(["--kind", "consortium", "--arch", "lstm", "--H", "10", "--rewarm", "-2", "--out", str(tmp_path)])
 
 
 def test_track_every_covers_pooled_and_consortium_units(corpus, tmp_path, monkeypatch):

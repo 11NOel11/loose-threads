@@ -7,6 +7,7 @@ skipped by train.py, so a list can be re-run safely.
     python -m loose_threads.grid best runs/tune > tuned.json  # pick each model's best trial
     python -m loose_threads.grid main tuned.json > main.txt   # the proposal's grid, 300 units
     python -m loose_threads.grid followup tuned.json > followup.txt   # canary runs with the stronger controls
+    python -m loose_threads.grid optstate tuned.json > optstate.txt   # kept optimizer state with canaries
     python -m loose_threads.grid k1 tuned.json > k1.txt       # kill test K1: lr sweep and re-warm-up, 29 units
     python -m loose_threads.grid mech tuned.json > mech.txt   # which Adam moment the reset cost comes from, 25 units
 

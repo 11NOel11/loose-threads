@@ -368,7 +368,7 @@ def main(argv=None):
         raise SystemExit("--keep-only and --log-update only apply to neural consortium units")
     if a.keep_only and a.keep_opt:
         raise SystemExit("--keep-only keeps one moment, --keep-opt keeps both: pick one")
-    if a.rewarm and (a.kind != "consortium" or a.arch == "ngram" or a.rewarm > a.H):
+    if a.rewarm and (a.kind != "consortium" or a.arch == "ngram" or not 0 < a.rewarm <= a.H):
         raise SystemExit("--rewarm only applies to neural consortium units and must be at most --H")
     uid = unit_id(a)
     out_json = os.path.join(a.out, "results", uid + ".json")
