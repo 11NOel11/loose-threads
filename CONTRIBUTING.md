@@ -43,7 +43,8 @@ pytest -q
 The tests use tiny synthetic data, so they need no corpus download.
 
 ## What never goes in git
-- Corpus text (`data/*.txt`); the fetch scripts rebuild it. Only `data/PROVENANCE.json` is tracked.
+- Corpus text (`data/*.txt`); the fetch scripts rebuild it. Only `data/PROVENANCE.json` and the frozen Python party
+  (`data/python.*.txt`, PSF licence; it cannot be rebuilt identically on every machine) are tracked.
 - Results, checkpoints, logs, virtual environments.
 - Passwords, tokens, cluster addresses, personal paths.
 

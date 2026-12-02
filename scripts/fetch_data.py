@@ -4,7 +4,11 @@
   characters from each book so that no single book dominates.
 - legal: US court opinions from the Common Pile (Caselaw Access Project), every STRIDE-th opinion from a
   longer stretch of the shard so that the slice spans several reporter volumes.
-- python: Python standard-library source of the interpreter running this script, frozen to a file.
+- python: Python standard-library source, frozen to files that are kept in the repository
+  (data/python.{train,val,test}.txt). The standard library's file list differs between builds of the same Python
+  version (a Linux conda build and a macOS build of 3.11.15 give different files), so rebuilding it would not give
+  the same text everywhere. By default this script keeps the frozen files and checks their sha256 values;
+  --rebuild-python builds the party from the running interpreter instead.
 
 Documents, not character ranges, are assigned to splits: document i goes to test if i % 20 == 0, to val if
 i % 20 == 1, otherwise to train. So no document is cut across splits and test spans many documents.
@@ -116,6 +120,24 @@ def build_python():
     return out, docs
 
 
+def frozen_python(old):
+    """The python entry of an existing PROVENANCE.json, after checking the frozen files against its sha256 values.
+    None if there is no entry or a file is missing (then the party is built from the running interpreter)."""
+    entry = (old or {}).get("python")
+    paths = {part: f"data/python.{part}.txt" for part in ("train", "val", "test")}
+    if not entry or not all(os.path.exists(p) for p in paths.values()):
+        return None
+    for part, path in paths.items():
+        with open(path, "rb") as f:
+            got = hashlib.sha256(f.read()).hexdigest()
+        if got != entry[part]["sha256"]:
+            sys.exit(
+                f"{path} does not match data/PROVENANCE.json (sha256 {got[:12]}, expected "
+                f"{entry[part]['sha256'][:12]}). Restore it with git, or pass --rebuild-python."
+            )
+    return entry
+
+
 def summary(docs):
     licences = {}
     for d in docs:
@@ -127,10 +149,20 @@ def split_name(i):
     return "test" if i % 20 == 0 else "val" if i % 20 == 1 else "train"
 
 
-def main():
+def main(argv=None):
+    rebuild_python = "--rebuild-python" in (sys.argv[1:] if argv is None else argv)
     os.makedirs("data", exist_ok=True)
+    old = None
+    if os.path.exists("data/PROVENANCE.json"):
+        with open("data/PROVENANCE.json") as f:
+            old = json.load(f)
     prov = {}
     for name, build in [("gutenberg", build_gutenberg), ("legal", build_legal), ("python", build_python)]:
+        kept = None if name != "python" or rebuild_python else frozen_python(old)
+        if kept:
+            prov[name] = kept
+            print(name, "kept the frozen files, sha256 values match", flush=True)
+            continue
         texts, docs = build()
         source = SOURCES.get(name, f"Python {sys.version.split()[0]} standard library")
         prov[name] = dict(source=source, **summary(docs))
