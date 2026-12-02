@@ -124,8 +124,9 @@ averaged state.
   least as large as reset's 52.9%.
 
 Verdicts (`tables/score_s1s2.txt`, 3 seeds, cost against the pooled transformer at its best rate):
-- C1 passes: averaged state, mixed, best of 4 rates 1.4% (at 0.00483); heterogeneous, averaged is below kept at all
-  4 rates (2.1 +- 0.6% vs 4.1% at 0.00616).
+- C1, mixed part fails narrowly: with the rate picked by validation loss (the S1 rule) averaged state costs
+  1.7 +- 1.0% (at 0.00785), above 1.5% and below the stated failure line of 3%; the lowest test cost over the 4 rates
+  is 1.4%. Heterogeneous part passes: averaged is below kept at all 4 rates (2.1 +- 0.6% vs 4.1% at 0.00616).
 - C2 fails: averaged state at H=500 is 19.6 +- 1.1%, 4.0 points below kept at the same rate (23.6%), not within 2.
   Only 0.00785 was run. Mixed H=500 with averaged state: 8.2 +- 1.4%.
 - C3 passes: keep only v + re-warm-up 10 gives 6.1 +- 0.8% against 7.4% for re-warm-up 10 alone at the same rate.
