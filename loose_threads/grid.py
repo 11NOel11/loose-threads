@@ -10,6 +10,7 @@ skipped by train.py, so a list can be re-run safely.
     python -m loose_threads.grid optstate tuned.json > optstate.txt   # kept optimizer state with canaries
     python -m loose_threads.grid k1 tuned.json > k1.txt       # kill test K1: lr sweep and re-warm-up, 29 units
     python -m loose_threads.grid mech tuned.json > mech.txt   # which Adam moment the reset cost comes from, 25 units
+    python -m loose_threads.grid beta2 tuned.json > beta2.txt # robustness: the reset cost with beta2 = 0.95, 9 units
 
 Tuning (issue #5): every model gets 20 trials, each a pooled model trained on all three parties (one training run
 per trial), scored by its mean validation loss over the parties (per character, so the subword transformer is
@@ -131,6 +132,16 @@ def mech_units(tuned: dict, seeds=SEEDS) -> list[str]:
     return out
 
 
+def beta2_units(tuned: dict, beta2: float = 0.95, H: int = 10, seeds=SEEDS) -> list[str]:
+    """Robustness (#59): does the reset cost survive a smaller beta2? The character transformer at H=10, no canary,
+    reset and kept optimizers, plus the pooled model at the same beta2, so its cost vs pooled compares like with like.
+    """
+    base = f"--arch tf --k 0 {settings_args('tf', tuned)} --beta2 {beta2:g}"
+    out = [f"--kind consortium --H {H} --seed {s} {base}{keep}" for keep in ("", " --keep-opt") for s in seeds]
+    out += [f"--kind pooled --seed {s} {base}" for s in seeds]
+    return out
+
+
 def cli(argv: list[str]) -> None:
     cmd = argv[0] if argv else ""
     if cmd == "tune":
@@ -146,6 +157,9 @@ def cli(argv: list[str]) -> None:
     elif cmd == "mech":
         with open(argv[1]) as f:
             print("\n".join(mech_units(json.load(f))))
+    elif cmd == "beta2":
+        with open(argv[1]) as f:
+            print("\n".join(beta2_units(json.load(f))))
     elif cmd == "k1":
         with open(argv[1]) as f:
             print("\n".join(k1_units(json.load(f))))

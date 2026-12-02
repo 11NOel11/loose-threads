@@ -14,6 +14,8 @@ batches from its own seeded stream, so it sees the same batches in every unit.
               --keep-only m or v keeps just one of Adam's moments (with its own step count, optim.SplitAdam) and
               resets the other every round, to find which one the reset cost comes from. --log-update records
               the size of every update (L2 norm of the change in all weights) for each party.
+--beta2 sets Adam's second-moment decay (default 0.999, torch's default, so default units are unchanged). v averages
+over about 1/(1 - beta2) steps, so a smaller beta2 means less is lost when a fresh optimizer has to rebuild it.
 The learning rate follows one schedule per party over its --steps steps (100 warm-up steps, then cosine), so a
 party's schedule is the same alone or in the consortium. For --arch ngram, merging adds counts, which is exact,
 so the merged n-gram is the pooled one and only local and pooled units exist.
@@ -43,6 +45,7 @@ from .optim import SplitAdam
 DEFAULT_CORPORA = "python,gutenberg,legal"
 BATCH = 32
 WARMUP = 100
+BETA1, BETA2 = 0.9, 0.999  # torch's AdamW defaults; --beta2 changes the second
 LR = {"lstm": 2e-3, "tf": 1e-3, "tf-bpe": 1e-3}  # phase-1 defaults; tuned rates are passed with --lr
 CURVE_EVERY = 1000  # steps per party between learning-curve points; a multiple of every H in the grid
 
@@ -84,6 +87,7 @@ def parse_args(argv=None):
         help="consortium units: each party keeps only this Adam moment (and its step count) across merges",
     )
     p.add_argument("--log-update", action="store_true", help="record the L2 norm of every weight update, per party")
+    p.add_argument("--beta2", type=float, default=BETA2, help="Adam's second-moment decay (neural units)")
     p.add_argument(
         "--track-every",
         type=int,
@@ -129,6 +133,8 @@ def unit_id(a) -> str:
         parts.append(f"keep{a.keep_only}")
     if a.log_update:
         parts.append("lu")
+    if a.beta2 != BETA2:
+        parts.append(f"beta2_{a.beta2:g}")
     return "-".join(parts)
 
 
@@ -225,7 +231,7 @@ def run_torch(a, parties, secret, device):
         curve.append({"step": step, "val": [eval_loss(model, v, 200, char_len) for v in val]})
 
     def new_opt():
-        return torch.optim.AdamW(model.parameters(), lr=peak, weight_decay=0.0)
+        return torch.optim.AdamW(model.parameters(), lr=peak, betas=(BETA1, a.beta2), weight_decay=0.0)
 
     if a.kind in ("local", "pooled"):
         if a.kind == "local":
@@ -258,7 +264,7 @@ def run_torch(a, parties, secret, device):
         # load_state_dict copies into the same parameter tensors, so a party's optimizer stays tied to the model's
         # parameters across rounds and its moments simply continue from where that party left off.
         if a.keep_only:
-            party_opts = [SplitAdam(model.parameters(), lr=peak) for _ in parties]
+            party_opts = [SplitAdam(model.parameters(), lr=peak, betas=(BETA1, a.beta2)) for _ in parties]
         else:
             party_opts = [new_opt() for _ in parties] if a.keep_opt else None
         updates = [[] for _ in parties] if a.log_update else None
@@ -370,6 +376,10 @@ def main(argv=None):
         raise SystemExit("--keep-only keeps one moment, --keep-opt keeps both: pick one")
     if a.rewarm and (a.kind != "consortium" or a.arch == "ngram" or not 0 < a.rewarm <= a.H):
         raise SystemExit("--rewarm only applies to neural consortium units and must be at most --H")
+    if a.beta2 != BETA2 and a.arch == "ngram":
+        raise SystemExit("--beta2 is Adam's; n-gram units have no optimizer")
+    if not 0 < a.beta2 < 1:
+        raise SystemExit("--beta2 must be between 0 and 1")
     uid = unit_id(a)
     out_json = os.path.join(a.out, "results", uid + ".json")
     if os.path.exists(out_json):

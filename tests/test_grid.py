@@ -72,3 +72,14 @@ def test_mech_units_cover_every_optimizer_arm_and_log_updates():
             assert sum(arm in u for u in at) == 3
     ids = {train.unit_id(train.parse_args([*u.split(), "--out", "x"])) for u in units}
     assert len(ids) == 25  # every unit writes its own result file
+
+
+def test_beta2_units_are_reset_kept_and_pooled_at_beta2_095():
+    units = grid.beta2_units({"tf": {"lr": 0.00785}})
+    assert len(units) == 9 and len(set(units)) == 9
+    assert all("--arch tf --k 0 --lr 0.00785 --beta2 0.95" in u for u in units)
+    consortium = [u for u in units if "--kind consortium --H 10" in u]
+    assert len(consortium) == 6 and sum("--keep-opt" in u for u in consortium) == 3
+    assert sum("--kind pooled" in u for u in units) == 3
+    ids = {train.unit_id(train.parse_args([*u.split(), "--out", "x"])) for u in units}
+    assert len(ids) == 9 and all(i.endswith("beta2_0.95") for i in ids)  # never the main grid's result files

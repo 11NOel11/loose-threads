@@ -237,3 +237,46 @@ def test_keep_only_and_log_update_are_refused_where_they_mean_nothing(tmp_path):
     for args in bad:
         with pytest.raises(SystemExit):
             train.main([*args, "--out", str(tmp_path)])
+
+
+def test_beta2_default_keeps_old_ids_and_appears_only_when_changed():
+    args = ["--kind", "consortium", "--arch", "tf", "--H", "10", "--out", "x"]
+    assert train.unit_id(train.parse_args(args)) == "consortium-tf-s0-k0-H10"  # results already on disk stay valid
+    assert train.unit_id(train.parse_args([*args, "--beta2", "0.999"])) == "consortium-tf-s0-k0-H10"
+    assert train.unit_id(train.parse_args([*args, "--beta2", "0.95"])) == "consortium-tf-s0-k0-H10-beta2_0.95"
+
+
+@pytest.mark.parametrize("extra", [(), ("--keep-opt",), ("--keep-only", "m")])
+def test_beta2_reaches_the_optimizer(corpus, tmp_path, monkeypatch, extra):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    betas = []
+    real = train.train_steps
+
+    def spy(model, opt, *rest):
+        betas.append(tuple(opt.param_groups[0]["betas"]))
+        return real(model, opt, *rest)
+
+    monkeypatch.setattr(train, "train_steps", spy)
+    run(corpus, tmp_path, "--kind", "consortium", "--arch", "lstm", "--no-ckpt", "--H", "2", "--beta2", "0.95", *extra)
+    assert betas and all(b == (0.9, 0.95) for b in betas)  # every party, every round
+
+
+def test_beta2_default_changes_nothing(corpus, tmp_path, monkeypatch):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    common = ("--kind", "consortium", "--arch", "lstm", "--no-ckpt", "--H", "2")
+    old = run(corpus, tmp_path / "old", *common)
+    explicit = run(corpus, tmp_path / "explicit", *common, "--beta2", "0.999")
+    smaller = run(corpus, tmp_path / "smaller", *common, "--beta2", "0.95")
+    assert old["test"] == explicit["test"] and old["id"] == explicit["id"]
+    assert smaller["test"] != old["test"]
+
+
+def test_beta2_is_refused_for_ngram_units_and_outside_0_1(tmp_path):
+    bad = [
+        ("--kind", "pooled", "--arch", "ngram", "--beta2", "0.95"),
+        ("--kind", "consortium", "--arch", "lstm", "--beta2", "1.0"),
+        ("--kind", "consortium", "--arch", "lstm", "--beta2", "0"),
+    ]
+    for args in bad:
+        with pytest.raises(SystemExit):
+            train.main([*args, "--out", str(tmp_path)])
