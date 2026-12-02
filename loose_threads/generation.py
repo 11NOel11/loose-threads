@@ -14,15 +14,20 @@ prompting party, and the number of samples containing the canary text or the sec
 
 The study samples afresh from each unit's checkpoint: for every party it prompts with --prefixes held-out prefixes
 (64 characters from the start of evenly spaced lines of the party's test text) and draws --samples continuations of
---length tokens for each (sampling at temperature 0.8, not greedy decoding). A model trained on one party alone is
-prompted with its own party's text only. Per arch, unit kind and party it reports, averaged over seeds:
-- char JS: Jensen-Shannon divergence (bits) between the samples' character distribution and the real held-out text's;
+--length characters for each (sampling at temperature 0.8, not greedy decoding; a subword model samples --length
+tokens, which is at least as many characters, and is cut to --length characters so every arch is compared on the same
+amount of text). A model trained on one party alone is prompted with its own party's text only. Per arch, unit kind
+and party it reports, averaged over seeds:
+- char JS: Jensen-Shannon divergence (bits) between the samples' character distribution and the party's whole test
+  text's (the same reference for every row: a short reference would push the divergence up by itself);
 - 3-gram JS: the same for character 3-grams, which is sensitive to order;
 - distinct 4-grams: the share of the samples' 4-grams that are distinct (diversity; repetitive text scores low);
 - longest overlap: the longest stretch of a sample that occurs verbatim in the party's training text (memorisation),
   mean and max over samples;
 - own style: the share of samples attributed to the prompting party, as above.
-A "real text" row per party scores the true continuations of the same prefixes, as the reference for each measure.
+A "real text" row per party scores as many real chunks of held-out text, of the same length, as each model row has
+samples (--prefixes x --samples, from evenly spaced lines), as the reference for each measure: what a model that
+writes exactly like the party would score with that many samples.
 """
 
 import argparse
@@ -156,10 +161,10 @@ def study(run_dir: str, data_dir: str, n_prefixes: int, n_samples: int, length: 
     tests = [load_split(c, "test", data_dir) for c in corpora]
     models = [party_model(t) for t in train_texts]
     pairs = [prefixes(t, n_prefixes, length) for t in tests]
-    real = ["".join(cont for _, cont in pp) for pp in pairs]
     rows = []
     for p, name in enumerate(corpora):
-        conts = [cont for _, cont in pairs[p]]
+        # as many real chunks as a model row has samples, so both are scored with the same amount of text
+        conts = [cont for _, cont in prefixes(tests[p], n_prefixes * n_samples, length)]
         rows.append(
             {
                 "arch": "real text",
@@ -179,7 +184,7 @@ def study(run_dir: str, data_dir: str, n_prefixes: int, n_samples: int, length: 
             if a["kind"] == "local" and p != a["party"]:
                 continue  # that model never saw the other parties' text
             samples = [
-                sample(model, prefix, length, 1000 * a["seed"] + 10 * j + s, device, codec=codec)
+                sample(model, prefix, length, 1000 * a["seed"] + 10 * j + s, device, codec=codec)[:length]
                 for j, (prefix, _) in enumerate(pairs[p])
                 for s in range(n_samples)
             ]
@@ -189,7 +194,7 @@ def study(run_dir: str, data_dir: str, n_prefixes: int, n_samples: int, length: 
                     "units": unit_label(a),
                     "seed": a["seed"],
                     "party": name,
-                    **measures(samples, real[p], train_texts[p], models, p),
+                    **measures(samples, tests[p], train_texts[p], models, p),
                 }
             )
     return rows

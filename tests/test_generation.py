@@ -93,4 +93,31 @@ def test_study_samples_from_checkpoints(tmp_path, monkeypatch):
     assert set(by) == {("real text", "", "a"), ("real text", "", "b"), ("lstm", "pooled", "a"),
                        ("lstm", "pooled", "b"), ("lstm", "local", "b")}  # fmt: skip
     assert by[("lstm", "pooled", "a")]["samples"] == 4  # 2 prefixes x 2 samples
+    assert by[("real text", "", "a")]["samples"] == 4  # the reference row has as many chunks as a model row
     assert all(0 <= r["char_js"] <= 1 and 0 <= r["distinct_4"] <= 1 for r in rows)
+
+
+def test_every_row_is_scored_against_the_whole_test_text(tmp_path, monkeypatch):
+    # Rows differ only in their samples: the reference text is the party's whole test text for every row.
+    from loose_threads import train
+
+    seen = []
+    real_measures = generation.measures
+
+    def spy(samples, real, train_text, models, party):
+        seen.append((len(real), max(len(x) for x in samples)))
+        return real_measures(samples, real, train_text, models, party)
+
+    monkeypatch.setattr(generation, "measures", spy)
+    monkeypatch.setattr(train, "sample", lambda *args, **kw: "x" * 50)  # longer than --length, as a subword model's
+    (tmp_path / "data").mkdir()
+    data = str(write_corpus(tmp_path / "data", names=("a",), lines=300))
+    from loose_threads import canary
+
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    train.main(["--kind", "pooled", "--arch", "lstm", "--corpora", "a", "--data-dir", data, "--steps", "2",
+                "--threads", "1", "--out", str(tmp_path / "run")])  # fmt: skip
+    generation.study(str(tmp_path / "run"), data, 2, 2, 20)
+    test_len = len((tmp_path / "data" / "a.test.txt").read_text())
+    assert [r for r, _ in seen] == [test_len, test_len]  # real-text row, then the model row
+    assert all(n <= 20 for _, n in seen)  # samples cut to --length characters
