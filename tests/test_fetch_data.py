@@ -127,3 +127,35 @@ def test_gutenberg_licence_text_is_removed(built):
     for part in ("train", "val", "test"):
         text = (data / f"gutenberg.{part}.txt").read_text().lower()
         assert "project gutenberg" not in text and "licence" not in text and "header" not in text
+
+
+def test_frozen_python_party_is_kept_and_checked(tmp_path, monkeypatch):
+    """With the python files and their provenance entry present, main() must not rebuild them from the running
+    interpreter (its standard library differs between builds), and must stop if a file does not match."""
+    fd = load_script()
+    monkeypatch.chdir(tmp_path)
+    os.makedirs("data")
+    entry = {"source": "frozen", "docs_used": 3, "docs": []}
+    for part in ("train", "val", "test"):
+        text = f"# frozen {part}\n"
+        with open(f"data/python.{part}.txt", "w") as f:
+            f.write(text)
+        entry[part] = {"docs": 1, "chars": len(text), "sha256": hashlib.sha256(text.encode()).hexdigest()}
+    assert fd.frozen_python({"python": entry}) == entry
+    assert fd.frozen_python(None) is None and fd.frozen_python({}) is None
+    with open("data/python.val.txt", "a") as f:
+        f.write("edited")
+    with pytest.raises(SystemExit, match="does not match"):
+        fd.frozen_python({"python": entry})
+    os.remove("data/python.test.txt")
+    assert fd.frozen_python({"python": entry}) is None
+
+
+def test_committed_python_party_matches_its_provenance():
+    """The frozen files in the repository are the ones PROVENANCE.json describes."""
+    root = os.path.join(os.path.dirname(__file__), "..", "data")
+    with open(os.path.join(root, "PROVENANCE.json")) as f:
+        entry = json.load(f)["python"]
+    for part in ("train", "val", "test"):
+        with open(os.path.join(root, f"python.{part}.txt"), "rb") as f:
+            assert hashlib.sha256(f.read()).hexdigest() == entry[part]["sha256"], part

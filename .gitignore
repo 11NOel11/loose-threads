@@ -4,8 +4,9 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 
-# data is fetched by scripts/fetch_data.py; only provenance is tracked
+# data is fetched by scripts/fetch_data.py; provenance and the frozen python party are tracked
 data/*.txt
+!data/python.*.txt
 
 # run outputs and checkpoints stay out of git
 results/

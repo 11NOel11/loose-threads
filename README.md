@@ -52,11 +52,26 @@ flowchart LR
 Live status is on the [project board](https://github.com/users/11NOel11/projects/1) and in the [issues](https://github.com/11NOel11/loose-threads/issues).
 
 ## Reproduce
-Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). Every step writes files; numbers in the report come from them.
+Needs [uv](https://docs.astral.sh/uv/) and nothing else: `.python-version` pins Python 3.11.15, which uv downloads if
+it is missing, so another Python on the machine (Anaconda, say) is never picked up, and `uv.lock` pins every package
+version. Every step writes files; numbers in the report come from them.
+
+### Check on a laptop (about 5 minutes)
+Times are from a fresh clone on a 14-core Apple-silicon laptop, CPU only.
 ```bash
-uv sync                                             # torch, numpy, pytest, ruff
-uv run pytest -q                                    # tests on tiny synthetic data (no download)
-uv run --python 3.11.15 python -I scripts/fetch_data.py   # party texts + data/PROVENANCE.json (sha256 per file)
+uv sync --locked                                    # Python 3.11.15, torch, numpy, pytest, ruff (about 20 s)
+uv run pytest -q                                    # tests on tiny synthetic data, no download (about 3.5 min)
+uv run python -I scripts/fetch_data.py              # builds two parties, checks the frozen Python party (about 25 s)
+git diff --exit-code data/PROVENANCE.json           # no output: every file matches our sha256 values
+uv run python -m loose_threads.train --kind consortium --arch lstm --H 10 --steps 100 \
+    --out runs/smoke --device cpu                   # one small unit end to end (about 1 min)
+```
+One test is skipped unless matplotlib is installed (`uv sync --group plots`); it only checks the figures.
+`fetch_data.py` rewrites `data/PROVENANCE.json` from the files it built, so the `git diff` line is the check: it
+compares them with the hashes committed here.
+
+### The full pipeline
+```bash
 uv run python -m loose_threads.bpe                  # the shared subword vocabulary, data/bpe.json
 uv run python -m loose_threads.grid tune > tune.txt # 20 tuning trials per model
 uv run python -m loose_threads.run tune.txt --out runs/tune --gpus 1 --workers 8
@@ -71,8 +86,16 @@ uv run python -m loose_threads.generation runs/main # whose style samples copy; 
 uv run python -m loose_threads.describe             # the data description
 uv run --group plots python -m loose_threads.figures runs/main/reports
 ```
-The Python party is the standard library of the interpreter that runs `fetch_data.py`; our copy came from Python
-3.11.15, so use that version to rebuild identical files (the sha256 values in `PROVENANCE.json` check this).
+The Python party is standard-library source from a Linux build of Python 3.11.15. The standard library's file list
+differs between builds of the same version (a macOS build gives 138 files where ours has 140), so the three
+`data/python.*.txt` files are kept in the repository; `fetch_data.py` checks them against `PROVENANCE.json` and
+rebuilds only the other two parties, which come out identical on any machine. `--rebuild-python` builds the party
+from your own interpreter instead (the numbers will then differ slightly from the report's).
+One difference from the text the report's runs were trained on: in one generated file of the training split, the
+build machine's paths (233 occurrences on 231 lines, out of 1.8M characters) are replaced by neutral paths of
+the same length. `PROVENANCE.json` records both hashes (`sha256` for the file here, `sha256_as_run` for the original),
+so a rerun trains on almost, not exactly, the same Python text.
+The report's runs used torch 2.9.1; `uv.lock` pins the version a fresh install gets (2.15.0).
 `run` resumes: finished units are skipped. `--gpus 0` runs on the CPU (slow: the grid is about 1,000 CPU-hours).
 
 ## Repository layout
