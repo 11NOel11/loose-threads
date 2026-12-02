@@ -70,16 +70,30 @@ def choose(rows: list[dict]) -> dict:
 
 
 def markdown(rows: list[dict]) -> str:
-    """A table for the issue: one row per order, one column per smoothing setting, mean validation loss over parties."""
+    """A table for the issue: one row per order, one column per smoothing setting, mean validation loss over parties.
+
+    Every cell must have a row for every party. A missing row raises ValueError rather than printing a mean over
+    fewer parties (or skipping the cell), because a table with a quietly wrong or missing number would reach the
+    report looking complete.
+    """
     parties = sorted({r["party"] for r in rows})
+    orders = sorted({r["order"] for r in rows})
     columns = sorted({(r["smoothing"], r["param"], r["value"]) for r in rows})
-    mean: dict[tuple, float] = {}
+    total: dict[tuple, float] = {}
+    seen: dict[tuple, set[str]] = {}
     for r in rows:
         key = (r["order"], r["smoothing"], r["param"], r["value"])
-        mean[key] = mean.get(key, 0.0) + r["val_loss"] / len(parties)
+        total[key] = total.get(key, 0.0) + r["val_loss"]
+        seen.setdefault(key, set()).add(r["party"])
+    for order in orders:
+        for c in columns:
+            missing = sorted(set(parties) - seen.get((order, *c), set()))
+            if missing:
+                raise ValueError(f"no validation loss for {', '.join(missing)} at order {order}, {c[0]} {c[1]}={c[2]}")
+    mean = {key: value / len(parties) for key, value in total.items()}
     head = "| order | " + " | ".join(f"{'add-k' if s == 'add_k' else 'abs'} {p}={v}" for s, p, v in columns) + " |"
     lines = [head, "|" + "---|" * (len(columns) + 1)]
-    for order in sorted({r["order"] for r in rows}):
+    for order in orders:
         lines.append(f"| {order} | " + " | ".join(f"{mean[(order, *c)]:.3f}" for c in columns) + " |")
     return "\n".join(lines)
 
