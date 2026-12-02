@@ -14,7 +14,7 @@ everywhere; "mean +- sd (n=3)" means over seeds.
 | `equal_fit.json` | `equal_fit runs/main` | pull-back control, equal-fit figure |
 | `equal_fit_followup.json` | `equal_fit runs/followup` | early-stopping control and members' views by round (Section 5) |
 | `table1_keepopt.md` | `table1 runs/main runs/keepopt table1.json` | Table 1: alone, pooled, consortium; reset vs kept optimizer |
-| `errors.md` | `errors runs/main` | extra loss by party, character class and line position (Section 4) |
+| `errors.md`, `errors.json` | `errors runs/main --json errors.json` (2 Dec rerun, with the indent class and window position) | extra loss by party, character class and line position (Section 4) |
 | `generation.md` | `generation runs/main` | whose style samples copy; canary appearances (Section 6) |
 
 Pre-registered predictions and their verdicts: [`../PREREGISTRATION.md`](../PREREGISTRATION.md). Every run with
