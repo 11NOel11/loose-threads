@@ -108,10 +108,10 @@ def test_keep_opt_changes_only_the_optimizer_state(corpus, tmp_path, monkeypatch
     seen = []  # (party, optimizer, AdamW step count when the round starts)
     real = train.train_steps
 
-    def spy(model, opt, sources, first_step, n, total, peak):
+    def spy(model, opt, sources, first_step, n, total, peak, *rest):
         p = next(iter(opt.param_groups[0]["params"]))
         seen.append((first_step, id(opt), int(opt.state[p]["step"]) if p in opt.state else 0))
-        return real(model, opt, sources, first_step, n, total, peak)
+        return real(model, opt, sources, first_step, n, total, peak, *rest)
 
     monkeypatch.setattr(train, "train_steps", spy)
     common = ("--kind", "consortium", "--arch", "lstm", "--no-ckpt")
@@ -134,6 +134,35 @@ def test_keep_opt_is_refused_where_there_is_no_reset(tmp_path):
     for kind, arch in [("local", "lstm"), ("pooled", "lstm"), ("pooled", "ngram")]:
         with pytest.raises(SystemExit):
             train.main(["--kind", kind, "--arch", arch, "--keep-opt", "--out", str(tmp_path)])
+
+
+def test_rewarm_restarts_the_warm_up_in_every_round(corpus, tmp_path, monkeypatch):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    lrs = []  # the lr of every optimizer step
+    real_step = torch.optim.AdamW.step
+
+    def spy(self, *args, **kw):
+        lrs.append(self.param_groups[0]["lr"])
+        return real_step(self, *args, **kw)
+
+    monkeypatch.setattr(torch.optim.AdamW, "step", spy)
+    common = ("--kind", "consortium", "--arch", "lstm", "--no-ckpt", "--H", "2")
+    rw = run(corpus, tmp_path / "rw", *common, "--rewarm", "2")
+    rw_lrs, lrs[:] = list(lrs), []
+    base = run(corpus, tmp_path / "base", *common)
+    assert rw["id"].endswith("rw2") and not base["id"].endswith("rw2")
+    # 2 rounds x 3 parties x 2 steps; in every round the first step gets half the usual lr, the second the usual lr.
+    assert len(rw_lrs) == len(lrs) == 12
+    for i, (a, b) in enumerate(zip(rw_lrs, lrs)):
+        assert a == pytest.approx(b * (0.5 if i % 2 == 0 else 1.0))
+
+
+def test_rewarm_is_refused_where_it_means_nothing(tmp_path):
+    for args in [("--kind", "pooled", "--arch", "lstm"), ("--kind", "consortium", "--arch", "lstm", "--H", "2")]:
+        with pytest.raises(SystemExit):
+            train.main([*args, "--rewarm", "4", "--out", str(tmp_path)])
+    with pytest.raises(SystemExit):  # a negative length would give a negative learning rate
+        train.main(["--kind", "consortium", "--arch", "lstm", "--H", "10", "--rewarm", "-2", "--out", str(tmp_path)])
 
 
 def test_track_every_covers_pooled_and_consortium_units(corpus, tmp_path, monkeypatch):
@@ -169,3 +198,42 @@ def test_local_and_pooled_units_keep_one_optimizer_for_the_whole_run(corpus, tmp
     assert len({o for _, o, _ in seen}) == 1  # one optimizer, never rebuilt
     assert [s for _, _, s in seen] == [0, 1, 2, 3]  # its state carries on: no hidden reset
     assert len(r["val"]) == len(r["test"]) == 3 and r["curve"][-1]["step"] == 4  # validation and test are logged
+
+
+@pytest.mark.parametrize("moment", ["m", "v"])
+def test_keep_only_one_moment_forgets_the_other_every_round(corpus, tmp_path, monkeypatch, moment):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    counts = []  # (tm, tv) of the first parameter when each step starts
+    real_step = train.SplitAdam.step
+
+    def spy(self):
+        s = self.state[self.param_groups[0]["params"][0]]
+        counts.append((s.get("tm", 0), s.get("tv", 0)))
+        return real_step(self)
+
+    monkeypatch.setattr(train.SplitAdam, "step", spy)
+    r = run(corpus, tmp_path, "--kind", "consortium", "--arch", "lstm", "--no-ckpt", "--H", "2", "--keep-only", moment)
+    assert r["id"].endswith(f"keep{moment}")
+    # 2 rounds x 3 parties x 2 steps. A party's kept count goes 0, 1 then 2, 3; the forgotten one restarts at 0.
+    kept, lost = (0, 1) if moment == "m" else (1, 0)
+    party0 = [counts[0], counts[1], counts[6], counts[7]]
+    assert [c[kept] for c in party0] == [0, 1, 2, 3]
+    assert [c[lost] for c in party0] == [0, 1, 0, 1]
+
+
+def test_log_update_records_one_norm_per_step_per_party(corpus, tmp_path, monkeypatch):
+    monkeypatch.setattr(canary, "measure_torch", lambda *args, **kw: {"exposure": 0.0})
+    r = run(corpus, tmp_path, "--kind", "consortium", "--arch", "lstm", "--no-ckpt", "--H", "2", "--log-update")
+    assert r["id"].endswith("lu") and len(r["update_norm"]) == 3
+    assert all(len(u) == 4 and all(x > 0 for x in u) for u in r["update_norm"])
+
+
+def test_keep_only_and_log_update_are_refused_where_they_mean_nothing(tmp_path):
+    bad = [
+        ("--kind", "pooled", "--arch", "lstm", "--keep-only", "v"),
+        ("--kind", "local", "--arch", "lstm", "--log-update"),
+        ("--kind", "consortium", "--arch", "lstm", "--keep-only", "v", "--keep-opt"),
+    ]
+    for args in bad:
+        with pytest.raises(SystemExit):
+            train.main([*args, "--out", str(tmp_path)])
