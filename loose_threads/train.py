@@ -40,7 +40,7 @@ from .data import DATA_DIR, SPLITS, build_parties
 from .merge import merge, remove_own
 from .models import SEQ, VOCAB, build
 from .ngram import ASCII, CharNGram
-from .optim import SplitAdam
+from .optim import SplitAdam, average_states
 
 DEFAULT_CORPORA = "python,gutenberg,legal"
 BATCH = 32
@@ -86,6 +86,12 @@ def parse_args(argv=None):
         default=None,
         help="consortium units: each party keeps only this Adam moment (and its step count) across merges",
     )
+    p.add_argument(
+        "--avg-opt",
+        action="store_true",
+        help="consortium units: parties keep their Adam moments and average them at every merge, like the weights",
+    )
+    p.add_argument("--warmup", type=int, default=100, help="linear warm-up steps at the start of training (0: none)")
     p.add_argument("--log-update", action="store_true", help="record the L2 norm of every weight update, per party")
     p.add_argument("--beta2", type=float, default=BETA2, help="Adam's second-moment decay (neural units)")
     p.add_argument(
@@ -129,6 +135,10 @@ def unit_id(a) -> str:
         parts.append("keepopt")
     if a.rewarm:
         parts.append(f"rw{a.rewarm}")
+    if a.avg_opt:
+        parts.append("avgopt")
+    if a.warmup != 100:
+        parts.append(f"wu{a.warmup}")
     if a.keep_only:
         parts.append(f"keep{a.keep_only}")
     if a.log_update:
@@ -145,7 +155,7 @@ def to_ids(text: str, device, codec=None) -> torch.Tensor:
 
 def lr_at(step: int, total: int, peak: float) -> float:
     """step counts from 1. Linear warm-up over WARMUP steps, then cosine decay; the last step still moves."""
-    return peak * min(1.0, step / WARMUP) * 0.5 * (1 + math.cos(math.pi * (step - 1) / total))
+    return peak * (min(1.0, step / WARMUP) if WARMUP else 1.0) * 0.5 * (1 + math.cos(math.pi * (step - 1) / total))
 
 
 def batch_loss(model, data, gen):
@@ -263,7 +273,7 @@ def run_torch(a, parties, secret, device):
         current = {k: v.clone() for k, v in model.state_dict().items()}
         # load_state_dict copies into the same parameter tensors, so a party's optimizer stays tied to the model's
         # parameters across rounds and its moments simply continue from where that party left off.
-        if a.keep_only:
+        if a.keep_only or a.avg_opt:
             party_opts = [SplitAdam(model.parameters(), lr=peak, betas=(BETA1, a.beta2)) for _ in parties]
         else:
             party_opts = [new_opt() for _ in parties] if a.keep_opt else None
@@ -280,6 +290,8 @@ def run_torch(a, parties, secret, device):
                 train_steps(model, opt, [(train[i], gens[i], 1.0)], r * a.H + 1, a.H, a.steps, peak, a.rewarm, log)
                 ends.append({k: v.clone() for k, v in model.state_dict().items()})
             last_start, current = current, merge(current, ends, sizes)
+            if a.avg_opt:
+                average_states(party_opts, [n / sum(sizes) for n in sizes])
             done = (r + 1) * a.H
             curve_point = done % CURVE_EVERY == 0 or done == a.steps
             score_point = a.k > 0 and (done % score_every == 0 or done == a.steps)
@@ -372,8 +384,14 @@ def main(argv=None):
         raise SystemExit("--keep-opt only applies to neural consortium units (other units never reset the optimizer)")
     if (a.keep_only or a.log_update) and (a.kind != "consortium" or a.arch == "ngram"):
         raise SystemExit("--keep-only and --log-update only apply to neural consortium units")
-    if a.keep_only and a.keep_opt:
-        raise SystemExit("--keep-only keeps one moment, --keep-opt keeps both: pick one")
+    if sum([bool(a.keep_only), a.keep_opt, a.avg_opt]) > 1:
+        raise SystemExit("--keep-only, --keep-opt and --avg-opt are different ways to treat the state: pick one")
+    if a.avg_opt and (a.kind != "consortium" or a.arch == "ngram"):
+        raise SystemExit("--avg-opt only applies to neural consortium units")
+    if a.warmup < 0 or (a.arch == "ngram" and a.warmup != 100):
+        raise SystemExit("--warmup must be 0 or more and only applies to neural units")
+    global WARMUP
+    WARMUP = a.warmup
     if a.rewarm and (a.kind != "consortium" or a.arch == "ngram" or not 0 < a.rewarm <= a.H):
         raise SystemExit("--rewarm only applies to neural consortium units and must be at most --H")
     if a.beta2 != BETA2 and a.arch == "ngram":

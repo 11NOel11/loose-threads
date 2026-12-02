@@ -97,6 +97,9 @@ uv run python -m loose_threads.equal_fit runs/keepopt --out runs/keepopt/reports
 uv run python -m loose_threads.grid k1 tuned.json > s0.txt && uv run python -m loose_threads.grid mech tuned.json >> s0.txt
 uv run python -m loose_threads.run s0.txt --out runs/s0 --gpus 1 --workers 8
 uv run python -m loose_threads.score_mech runs/s0 runs/main > score_s0.txt
+uv run python -m loose_threads.run docs/units/s1.txt --out runs/s1 --gpus 1 --workers 8   # S1, unit list as run
+uv run python -m loose_threads.run docs/units/s2.txt --out runs/s2 --gpus 1 --workers 8   # S2
+uv run python -m loose_threads.score_s1s2 runs > score_s1s2.txt
 uv run --group plots python -m loose_threads.figures runs/main/reports --runs runs/s0
 ```
 The Python party is standard-library source from a Linux build of Python 3.11.15. The standard library's file list

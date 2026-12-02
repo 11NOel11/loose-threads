@@ -56,3 +56,33 @@ def test_first_step_after_a_full_reset_is_lr_times_sign():
     p = torch.zeros(4, requires_grad=True)
     (moved,) = steps(SplitAdam([p], lr=0.01), p, [torch.tensor([1e-3, -5.0, 2.0, -1e-2])])
     assert moved.tolist() == pytest.approx([-0.01, 0.01, -0.01, 0.01], rel=1e-3)
+
+
+def test_average_states_takes_the_weighted_mean_of_both_moments():
+    from loose_threads.optim import average_states
+
+    torch.manual_seed(3)
+    p = torch.zeros(4, requires_grad=True)
+    opts = [SplitAdam([p], lr=0.01) for _ in range(2)]
+    for o in opts:
+        steps(o, p, [torch.randn(4) for _ in range(3)])
+    m = [o.state[p]["m"].clone() for o in opts]
+    v = [o.state[p]["v"].clone() for o in opts]
+    average_states(opts, [0.25, 0.75])
+    for o in opts:
+        assert torch.allclose(o.state[p]["m"], 0.25 * m[0] + 0.75 * m[1])
+        assert torch.allclose(o.state[p]["v"], 0.25 * v[0] + 0.75 * v[1])
+        assert (o.state[p]["tm"], o.state[p]["tv"]) == (3, 3)
+    opts[0].state[p]["m"].add_(1.0)  # each optimizer owns its tensors: changing one leaves the other alone
+    assert not torch.allclose(opts[0].state[p]["m"], opts[1].state[p]["m"])
+
+
+def test_average_states_refuses_optimizers_with_different_step_counts():
+    from loose_threads.optim import average_states
+
+    p = torch.zeros(4, requires_grad=True)
+    opts = [SplitAdam([p], lr=0.01) for _ in range(2)]
+    steps(opts[0], p, [torch.ones(4)] * 2)
+    steps(opts[1], p, [torch.ones(4)] * 3)
+    with pytest.raises(ValueError, match="different numbers of steps"):
+        average_states(opts, [0.5, 0.5])

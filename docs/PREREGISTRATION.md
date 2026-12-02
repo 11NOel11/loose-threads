@@ -100,7 +100,17 @@ own best rate.
 - A5: pooled transformer: the best rate's test loss is within 1% of the loss at 0.00785.
 - A6: transformer H=500: no rate brings reset or kept below 20%.
 
-## S2 averaged optimizer state, warm-up need, small party, frozen 2 Dec (needs the `--avg-opt` and `--warmup` flags, not merged yet)
+Verdicts (`tables/score_s1s2.txt`, 3 seeds). The pooled transformer's best rate is 0.00785, the main grid's rate,
+and at that rate S1 gives reset 17.9% and kept 4.5% again.
+- A1: reset 9.8 +- 0.7% at 0.00379 (pass); kept 4.1 +- 0.0% at 0.00616 (pass); re-warm-up 10 7.3 +- 0.4% (fails,
+  0.3 above the range). Its best rate, 0.01, is the top of the grid.
+- A2 passes: kept moves 0.4 points over rates >= 0.00483; reset's best rate is 0.00379.
+- A3 passes: mixed reset 6.9%, kept 2.3% (4.6 points apart).
+- A4 passes: LSTM reset 2.0 +- 0.2%, kept 2.0 +- 0.7%.
+- A5 passes: the pooled transformer's best rate is 0.00785 itself.
+- A6 passes: the lowest H=500 cost over every rate is 21.7% (kept at 0.00379); reset 23.7%.
+
+## S2 averaged optimizer state, warm-up need, small party, frozen 2 Dec
 Written before any S2 unit ran (S1 still running, unread). 72 units, 3 seeds: `--avg-opt` (Adam moments averaged at
 every merge) at H=10 over 4 rates and at H=500, heterogeneous and mixed; keep only v plus re-warm-up 10; pooled
 models with no warm-up (`--warmup 0`) for both transformers and the LSTM; the small-party setting with kept and
@@ -112,4 +122,16 @@ averaged state.
   LSTM <= 1%, in the order LSTM < subword < character transformer, the order of their reset costs.
 - C5: the small party's gain over training alone on its tenth, H=10, with kept and with averaged state: each at
   least as large as reset's 52.9%.
+
+Verdicts (`tables/score_s1s2.txt`, 3 seeds, cost against the pooled transformer at its best rate):
+- C1 passes: averaged state, mixed, best of 4 rates 1.4% (at 0.00483); heterogeneous, averaged is below kept at all
+  4 rates (2.1 +- 0.6% vs 4.1% at 0.00616).
+- C2 fails: averaged state at H=500 is 19.6 +- 1.1%, 4.0 points below kept at the same rate (23.6%), not within 2.
+  Only 0.00785 was run. Mixed H=500 with averaged state: 8.2 +- 1.4%.
+- C3 passes: keep only v + re-warm-up 10 gives 6.1 +- 0.8% against 7.4% for re-warm-up 10 alone at the same rate.
+- C4: the order passes (LSTM 2.8 < subword 3.9 < character transformer 9.2 +- 1.8%, at each model's tuned rate:
+  0.01, 0.00785, 0.00785). The LSTM level fails (> 1%): its mean is one seed, seed 2 at +9.6%; seeds 0 and 1 are
+  -0.3% and -0.9%.
+- C5 passes: the small party's gain is 58.7 +- 0.5% with kept state and 59.3 +- 0.4% with averaged state (reset
+  52.9 +- 0.3%).
 

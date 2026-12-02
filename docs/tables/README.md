@@ -16,6 +16,7 @@ everywhere; "mean +- sd (n=3)" means over seeds.
 | `table1_keepopt.md` | `table1 runs/main runs/keepopt table1.json` | Table 1: alone, pooled, consortium; reset vs kept optimizer (Q1); k=10 exposure reset vs kept (Q2) |
 | `equal_fit_keepopt.json` | `equal_fit runs/keepopt` | kept-optimizer merges against the owner's early-stopped model (Q3) |
 | `score_s0.txt` | `score_mech runs/s0 runs/main` | K1 learning-rate sweep and re-warm-up, keep one Adam moment, first-update size (K1, M1-M4) |
+| `score_s1s2.txt` | `score_s1s2 runs` | every arm at its own best learning rate (A1-A6); averaged Adam state, warm-up need, small party (C1-C5) |
 | `errors.md`, `errors.json` | `errors runs/main --json errors.json` (2 Dec rerun, with the indent class and window position) | extra loss by party, character class and line position (Section 4) |
 | `generation.md` | `generation runs/main` | whose style samples copy; canary appearances (Section 6) |
 | `generation_study.md`, `generation_study.json` | `generation runs/main --study --json generation_study.json` (k=0 units only) | samples vs real text: character and 3-gram JS, distinct 4-grams, overlap with training text, own style (Section 6) |

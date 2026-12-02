@@ -1,0 +1,219 @@
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00234
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00234
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00234
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00234 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00234 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00234 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00234 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00234 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00234 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01 --keep-opt
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01 --rewarm 10
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00234 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00234 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00234 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00234 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00234 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00234 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00234 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00234 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00234 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01 --keep-opt --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01 --rewarm 10 --mixed
+--kind consortium --arch tf --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01 --rewarm 10 --mixed
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 0 --lr 0.00183
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 1 --lr 0.00183
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 2 --lr 0.00183
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 0 --lr 0.00183 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 1 --lr 0.00183 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 2 --lr 0.00183 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 0 --lr 0.00379
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 1 --lr 0.00379
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 2 --lr 0.00379
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 0 --lr 0.00379 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 1 --lr 0.00379 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 2 --lr 0.00379 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 0 --lr 0.00785
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 1 --lr 0.00785
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 2 --lr 0.00785
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 0 --lr 0.00785 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 1 --lr 0.00785 --keep-opt
+--kind consortium --arch tf --H 500 --k 0 --no-ckpt --seed 2 --lr 0.00785 --keep-opt
+--kind pooled --arch tf --k 0 --no-ckpt --seed 0 --lr 0.00234
+--kind pooled --arch tf --k 0 --no-ckpt --seed 1 --lr 0.00234
+--kind pooled --arch tf --k 0 --no-ckpt --seed 2 --lr 0.00234
+--kind pooled --arch tf --k 0 --no-ckpt --seed 0 --lr 0.00298
+--kind pooled --arch tf --k 0 --no-ckpt --seed 1 --lr 0.00298
+--kind pooled --arch tf --k 0 --no-ckpt --seed 2 --lr 0.00298
+--kind pooled --arch tf --k 0 --no-ckpt --seed 0 --lr 0.00379
+--kind pooled --arch tf --k 0 --no-ckpt --seed 1 --lr 0.00379
+--kind pooled --arch tf --k 0 --no-ckpt --seed 2 --lr 0.00379
+--kind pooled --arch tf --k 0 --no-ckpt --seed 0 --lr 0.00483
+--kind pooled --arch tf --k 0 --no-ckpt --seed 1 --lr 0.00483
+--kind pooled --arch tf --k 0 --no-ckpt --seed 2 --lr 0.00483
+--kind pooled --arch tf --k 0 --no-ckpt --seed 0 --lr 0.00616
+--kind pooled --arch tf --k 0 --no-ckpt --seed 1 --lr 0.00616
+--kind pooled --arch tf --k 0 --no-ckpt --seed 2 --lr 0.00616
+--kind pooled --arch tf --k 0 --no-ckpt --seed 0 --lr 0.00785
+--kind pooled --arch tf --k 0 --no-ckpt --seed 1 --lr 0.00785
+--kind pooled --arch tf --k 0 --no-ckpt --seed 2 --lr 0.00785
+--kind pooled --arch tf --k 0 --no-ckpt --seed 0 --lr 0.01
+--kind pooled --arch tf --k 0 --no-ckpt --seed 1 --lr 0.01
+--kind pooled --arch tf --k 0 --no-ckpt --seed 2 --lr 0.01
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 0 --lr 0.00298
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00298 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 1 --lr 0.00298
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00298 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 2 --lr 0.00298
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00298 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 0 --lr 0.00379
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00379 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 1 --lr 0.00379
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00379 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 2 --lr 0.00379
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00379 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 0 --lr 0.00483
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00483 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 1 --lr 0.00483
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00483 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 2 --lr 0.00483
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00483 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 0 --lr 0.00616
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00616 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 1 --lr 0.00616
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00616 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 2 --lr 0.00616
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00616 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 0 --lr 0.00785
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.00785 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 1 --lr 0.00785
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.00785 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 2 --lr 0.00785
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.00785 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 0 --lr 0.01
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 0 --lr 0.01 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 1 --lr 0.01
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 1 --lr 0.01 --keep-opt
+--kind pooled --arch lstm --k 0 --no-ckpt --seed 2 --lr 0.01
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01
+--kind consortium --arch lstm --H 10 --k 0 --no-ckpt --seed 2 --lr 0.01 --keep-opt
