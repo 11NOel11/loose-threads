@@ -104,6 +104,9 @@ uv run --group plots python scripts/report/fig_gap.py runs docs/figures > fig_ga
 uv run --group plots python scripts/report/fig_teaser.py runs/s0/results docs/figures > fig_teaser.txt
 uv run --group plots python scripts/report/fig_equal_fit.py runs/followup/reports/equal_fit.json docs/figures/equal_fit_gap.png > fig_equal_fit.txt
 uv run python scripts/report/insider.py runs/followup/reports/equal_fit.json > insider.txt
+# the writeup page's data and the README hero, from the same run files
+uv run python scripts/site/make_site_data.py runs/s0/results runs runs/followup/reports/equal_fit.json runs/gen/rollouts.jsonl site/data.js
+uv run --group plots python scripts/site/make_hero.py site/data.js docs/figures
 ```
 The Python party is standard-library source from a Linux build of Python 3.11.15. The standard library's file list
 differs between builds of the same version (a macOS build gives 138 files where ours has 140), so the three
