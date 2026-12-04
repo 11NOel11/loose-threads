@@ -1,36 +1,46 @@
-<h1 align="center">loose-threads</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/hero_dark.png">
+    <img alt="Three threads, one per party (Python, books, court opinions), meeting in a knot at every merge; each thread is thickest right after a merge, where its measured weight update is largest" src="docs/figures/hero_light.png" width="760">
+  </picture>
+</p>
+
+<h1 align="center">Merge often, blame the optimizer. Merge rarely, blame the text.</h1>
+
+<p align="center"><b>What it costs three parties to train one small language model by averaging weights instead of sharing text, and what the merged model leaks.</b></p>
 
 <p align="center">
-  <em>What does a merged language model keep, and what does it leak?</em>
+  <a href="docs/report.pdf"><b>Report (PDF)</b></a> ·
+  <a href="site/index.html">Writeup page</a> ·
+  <a href="#reproduce">Reproduce</a> ·
+  <a href="docs/PREREGISTRATION.md">Predictions</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/11NOel11/loose-threads/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/11NOel11/loose-threads/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Python 3.11" src="https://img.shields.io/badge/python-3.11-3776AB">
-  <img alt="Licence Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-blue">
-  <img alt="Status: submitted" src="https://img.shields.io/badge/status-submitted-brightgreen">
+  <img alt="Python 3.11" src="https://img.shields.io/badge/python-3.11-111111">
+  <a href="LICENSE"><img alt="Licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-111111"></a>
 </p>
 
-Several parties each train a copy of a language model on their own text, and every H steps the copies are
-averaged into one model. Nobody shares their text. We ask two questions:
+Three parties hold Python source code, public-domain books and US court opinions. Each trains a copy of a small
+model on its own text, and every H steps the copies are averaged (federated averaging). Nobody shares text. We measure
+how far the merged model falls behind one model trained on all the text (pooled), and whether a secret planted in one
+party's text can be recovered from it.
 
-1. **Retention:** does the merged model still work on each party's text?
-2. **Leakage:** can a secret hidden in one party's text be recovered from the merged model?
+## TL;DR
+Transformer of 1.85M parameters, trained from scratch, about 1.8M characters per party, means over 3 seeds.
 
-```mermaid
-flowchart LR
-    P["Python source code"] --> A["copy A"]
-    B["Books (Project Gutenberg)"] --> Bc["copy B"]
-    C["US court opinions"] --> Cc["copy C"]
-    A --> M(("average<br/>every H steps"))
-    Bc --> M
-    Cc --> M
-    M -. "continue from the average" .-> A
-    M -.-> Bc
-    M -.-> Cc
-    M --> R["Retention: loss on each party's text"]
-    M --> L["Leakage: is a planted secret recoverable?"]
-```
+- **At frequent merges the cost is mostly the optimizer.** Merging every 10 steps, the merged model is 17.9% worse than
+  pooled. Tuning the learning rate for merging and keeping or averaging Adam's state brings it to 2.1%, without sharing
+  any text (1.7% when every party holds the same mixed text).
+- **At rare merges the cost is the text.** Merging every 500 steps, the same fixes only take 23.7% to 19.6%, while the
+  same merge on identically mixed text costs 8.2%.
+- **Most of the privacy gain is a worse fit.** With a secret planted 10 times, the merged model leaks 0.0 to 4.2 bits
+  less than the owner's own model stopped early at the same loss, inside seed noise in every cell. Three seeds cannot
+  rule out a few bits of real protection either.
+
+Every number above is in the report and comes from a file a script wrote: [`docs/tables/`](docs/tables/) (its
+README names the command for each file). Every run: [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md).
 
 ## Setup at a glance
 | | |
@@ -40,17 +50,6 @@ flowchart LR
 | Averaging | Weighted by data size, every H = 10, 50, 200 or 500 local steps |
 | Compared with | Each party alone; one pooled model on all text; a mixed control where the texts are shuffled across parties |
 | Leakage test | A made-up line ("the secret code is" plus six digits) planted several times in one party's text; exposure in bits (as defined in The Secret Sharer) and whether greedy decoding recovers the secret |
-
-## Results
-The report is [`docs/report.pdf`](docs/report.pdf). In one line: with merges every 10 steps, most of the merged
-transformer's 17.9% gap to a pooled model is how the optimizer is run (a learning rate tuned for merging plus kept or
-averaged Adam state takes it to 2.1%, against 1.7% when every party holds the same mix of text); with merges every 500
-steps, the parties' different text is the largest part; and compared at equal fit, merging gives no clear protection
-of a planted secret. Two-million-parameter models trained from scratch, three seeds.
-
-Results tables used in the report: [`docs/tables/`](docs/tables/) (its README says which command wrote each file).
-Every run: [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md).
-Predictions written before the runs, with verdicts: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
 
 ## Reproduce
 Needs [uv](https://docs.astral.sh/uv/) and nothing else (without uv: `pip install -r requirements.txt` on Python 3.11
@@ -105,6 +104,9 @@ uv run --group plots python scripts/report/fig_gap.py runs docs/figures > fig_ga
 uv run --group plots python scripts/report/fig_teaser.py runs/s0/results docs/figures > fig_teaser.txt
 uv run --group plots python scripts/report/fig_equal_fit.py runs/followup/reports/equal_fit.json docs/figures/equal_fit_gap.png > fig_equal_fit.txt
 uv run python scripts/report/insider.py runs/followup/reports/equal_fit.json > insider.txt
+# the writeup page's data and the README hero, from the same run files
+uv run python scripts/site/make_site_data.py runs/s0/results runs runs/followup/reports/equal_fit.json runs/gen/rollouts.jsonl site/data.js
+uv run --group plots python scripts/site/make_hero.py site/data.js docs/figures
 ```
 The Python party is standard-library source from a Linux build of Python 3.11.15. The standard library's file list
 differs between builds of the same version (a macOS build gives 138 files where ours has 140), so the three
@@ -130,6 +132,7 @@ The report's runs used torch 2.9.1; `uv.lock` pins the version a fresh install g
 | `loose_threads/score.py`, `equal_fit.py`, `errors.py`, `generation.py`, `describe.py`, `figures.py` | Analyses and figures |
 | `scripts/fetch_data.py` | Builds the party texts from their public sources |
 | `scripts/report/` | The report's figures and the insider-view numbers, from the run outputs |
+| `scripts/site/`, `site/` | The writeup page; `make_site_data.py` writes `site/data.js` from the same run files |
 | `docs/report.pdf`, `docs/figures/`, `docs/tables/` | The report, its figures, and every results file it cites |
 | `requirements.txt` | The same pinned versions as `uv.lock`, for pip |
 | `tests/` | One test file per module, on tiny synthetic data |

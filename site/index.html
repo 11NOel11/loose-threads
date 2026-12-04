@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loose Threads</title>
+<meta name="description" content="What it costs three parties to train one small language model by averaging weights instead of sharing text, and what leaks.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Loom: undyed linen, three dyed threads (one per party), knots where they are merged. One line of text per
+   section; the threads carry the numbers. Every number comes from data.js. */
+:root {
+  --cloth: #f3eee4; --weft: rgba(60, 50, 30, .055); --ink: #2a2723; --muted: #7b7468; --faint: #b9b1a3; --raw: #d9d1c2;
+  --py: #b8432f; --bk: #34507a; --ct: #5f7f5d;
+  --serif: "Fraunces", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --cloth: #17161a; --weft: rgba(255, 245, 225, .045); --ink: #ece6da; --muted: #9c9588; --faint: #5a554d; --raw: #3a3731;
+  --py: #e07a5f; --bk: #7d9ccf; --ct: #93b591; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --cloth: #17161a; --weft: rgba(255, 245, 225, .045); --ink: #ece6da; --muted: #9c9588; --faint: #5a554d; --raw: #3a3731;
+  --py: #e07a5f; --bk: #7d9ccf; --ct: #93b591; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.5; background-color: var(--cloth);
+  background-image: repeating-linear-gradient(0deg, var(--weft) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, var(--weft) 0 1px, transparent 1px 4px);
+  padding: 0 max(16px, env(safe-area-inset-left, 0px)) }
+a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px }
+.top { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 18px 0;
+  font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; gap: 12px; flex-wrap: wrap }
+.top nav { display: flex; gap: 18px; align-items: center } .top nav a { text-decoration: none }
+.theme { font: 12px var(--mono); letter-spacing: .08em; background: none; color: var(--ink); border: 1px solid var(--faint); border-radius: 999px; padding: 4px 11px; cursor: pointer }
+header { max-width: 980px; margin: 40px auto 0 }
+h1 { font-weight: 600; font-size: clamp(34px, 6.4vw, 68px); line-height: 1.02; letter-spacing: -.02em; margin: 0; max-width: 19ch }
+.dek { font-size: clamp(18px, 2.2vw, 22px); color: var(--muted); max-width: 36ch; margin: 18px 0 0 }
+.by { font: 12px var(--mono); color: var(--muted); margin-top: 18px; letter-spacing: .04em }
+.loom { max-width: 980px; margin: 34px auto 0 }
+.loom svg, .fig svg { width: 100%; height: auto; display: block; overflow: visible }
+.note { font: 12px var(--mono); color: var(--muted); margin-top: 8px; line-height: 1.6; max-width: 90ch }
+section { max-width: 980px; margin: 110px auto 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 40px }
+.no { font: 12px var(--mono); color: var(--muted); letter-spacing: .12em; padding-top: 10px }
+h2 { font-weight: 600; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 10px; max-width: 20ch }
+.line { color: var(--muted); margin: 0 0 22px; max-width: 46ch }
+.big { font-family: var(--mono); font-weight: 500; color: var(--ink) }
+.lbl { font: 12px var(--mono); fill: var(--muted) }
+.val { font: 500 13px var(--mono); fill: var(--ink) }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 6px }
+.pill { font: 12px var(--mono); background: none; color: var(--ink); border: 1px solid var(--faint); border-radius: 999px; padding: 5px 12px; cursor: pointer }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--cloth); border-color: var(--ink) }
+.pill:focus-visible, .theme:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.sample { font: 13px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--faint); padding: 2px 0 2px 14px; margin-top: 10px; min-height: 7.8em }
+details { max-width: 980px; margin: 110px auto 0; font: 13px/1.7 var(--mono); color: var(--muted); border-top: 1px solid var(--raw); padding-top: 18px }
+details summary { cursor: pointer; color: var(--ink); letter-spacing: .06em }
+details ul { padding-left: 18px; max-width: 80ch }
+.read { font: 12px/1.6 var(--mono); color: var(--muted); margin: 10px 0 0; max-width: 72ch }
+.growt { transform-box: fill-box; transform-origin: center top; transform: scaleY(0); transition: transform 1.6s cubic-bezier(.3, .6, .2, 1) var(--d, 0s) } .go .growt { transform: none }
+.loom .read { max-width: 100ch; font-size: 13px }
+.t3d { margin: 34px 0 0 } .t3d img { width: 100%; height: auto; display: block; border-radius: 10px; opacity: 0; transform: translateY(18px) scale(.985); transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1) }
+.t3d.go img { opacity: 1; transform: none } .t3d figcaption { font: 12px/1.6 var(--mono); color: var(--muted); margin-top: 8px; max-width: 80ch }
+.credits { max-width: 980px; margin: 90px auto 0; font: 12.5px/1.7 var(--mono); color: var(--muted); border-top: 1px solid var(--raw); padding-top: 26px }
+.refs { margin: 0; padding-left: 22px } .refs li { margin: 0 0 6px }
+.credits h3 { font: 500 12px var(--mono); letter-spacing: .12em; color: var(--ink); margin: 0 0 8px } .credits p { margin: 0 0 6px } .credits b { color: var(--ink); font-weight: 500 }
+footer { max-width: 980px; margin: 30px auto 60px; font: 12px/1.8 var(--mono); color: var(--muted) }
+footer code { background: var(--raw); padding: 1px 5px; border-radius: 3px; color: var(--ink) }
+.th { opacity: 0; animation: in .5s ease forwards }
+@keyframes in { to { opacity: 1 } }
+/* each figure animates once when it first scrolls into view (.go); re-renders after that draw the final state */
+.grow { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 1.1s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) }
+.growy { transform-box: fill-box; transform-origin: center; transform: scaleY(0); transition: transform .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) }
+.pop { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2); transition: opacity .35s ease var(--d, 0s), transform .5s cubic-bezier(.3, 1.6, .5, 1) var(--d, 0s) }
+.dye { transition: stroke .25s ease var(--d, 0s) }
+.go .grow { transform: none } .go .growy { transform: none } .go .pop { opacity: 1; transform: none }
+h2, .line { opacity: 0; transform: translateY(10px); transition: opacity .7s ease, transform .7s ease }
+section.seen h2, section.seen .line { opacity: 1; transform: none }
+@media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr) } .no { padding: 0 0 6px } }
+@media (prefers-reduced-motion: reduce) { .th { animation: none; opacity: 1 } .t3d img, .growt, .grow, .growy, .pop, h2, .line { transition: none !important; transform: none !important; opacity: 1 !important } }
+</style>
+</head>
+<body>
+<div class="top"><span>Loose Threads</span>
+  <nav><a href="report.pdf">Report</a><a href="https://github.com/11NOel11/loose-threads">Code</a><button class="theme" id="themeBtn" type="button">Dark</button></nav></div>
+
+<header>
+  <h1>Merge often, blame the optimizer. Merge rarely, blame the text.</h1>
+  <p class="dek">Three parties train one small language model by averaging weights instead of sharing text. What does it cost, and what leaks?</p>
+  <div class="by">Noel Thomas · Anel Murat · Afsah Buraaq · AI2210 course project · Dec 2026</div>
+</header>
+
+<div class="loom fig">
+  <div id="big"></div>
+  <p class="read" id="bigRead"></p>
+</div>
+
+<section>
+  <div class="no">00 · THE QUESTION</div>
+  <div>
+    <h2>Three parties want one language model, but none can hand over its text.</h2>
+    <p class="line">So each trains its own copy on its own text, and every H steps the copies are averaged into one. How much worse is that merged model than one trained on all the text together, and can a secret in one party's text be pulled back out of it?</p>
+    <div class="fig" id="setup"></div>
+    <p class="read"><b style="color:var(--ink)">cost</b> = how much higher the merged model's test loss is than the pooled model's, in % (0% = as good as pooling) · <b style="color:var(--ink)">leak</b> = how many bits a planted secret gives away</p>
+  </div>
+</section>
+
+<section>
+  <div class="no">01 · THE KICK</div>
+  <div>
+    <h2>Every merge, a fresh Adam jolts the weights.</h2>
+    <p class="line">The first step after a merge is <span class="big" id="ratio"></span> the size of steps 5 to 10, unless each party keeps its Adam state.</p>
+    <div class="fig" id="kick"></div>
+    <p class="read">Each thread is one way of training; its thickness is the size of the weight update at each step (mean of 3 seeds × 3 parties). Merges fall every 10 steps.</p>
+    <div class="fig" id="cloth" style="margin-top:34px"></div>
+    <p class="read">All of training as cloth: each row is one round (11 to 300, top to bottom), each column one of its 10 steps. Stitch length is the update size, relative to the kept-Adam mean of that round. The thick first column is the kick, in every round.</p>
+  </div>
+</section>
+
+<section>
+  <div class="no">02 · MERGE EVERY 10 STEPS</div>
+  <div>
+    <h2>Most of the cost is how the optimizer is run.</h2>
+    <p class="line" id="line10"></p>
+    <div class="fig" id="stairs10"></div>
+    <p class="read">Each row is one way of running the merge, changed one thing at a time from the top. A shorter thread is closer to the pooled model; the small bar is ±1 sd over 3 seeds.</p>
+  </div>
+</section>
+
+<section>
+  <div class="no">03 · MERGE EVERY 500 STEPS</div>
+  <div>
+    <h2>Here the parties' different text is the largest part.</h2>
+    <p class="line" id="line500"></p>
+    <div class="fig" id="stairs500"></div>
+    <p class="read">The bottom row is the same merge with every party holding the same mixed text, so the parties' different text is the only thing removed. The frayed part of the row above is the difference.</p>
+  </div>
+</section>
+
+<section>
+  <div class="no">04 · WHAT IT WRITES</div>
+  <div>
+    <h2>Ask for Python, and the merged model drifts into prose.</h2>
+    <p class="line">Each stitch is one continuation of a Python prompt, dyed when it reads most like Python.</p>
+    <div class="fig" id="swatch"></div>
+    <div class="pills" id="sampleBtns" role="group" aria-label="Show a sample"></div>
+    <div class="sample" id="sampleBox"></div>
+  </div>
+</section>
+
+<section>
+  <div class="no">05 · THE SECRET</div>
+  <div>
+    <h2>Merging looks private until you compare at the same fit.</h2>
+    <p class="line">Bits less that a planted secret leaks from the merged model than from the owner's own model at the same loss.</p>
+    <div class="pills" id="leakBtns" role="group" aria-label="Model"></div>
+    <div class="note"><span style="color:var(--py)">●</span> owner stopped early &nbsp; <span style="color:var(--faint)">●</span> owner pulled back towards its start &nbsp; thread = ±2 sd over 3 seeds</div>
+    <div class="fig" id="leak"></div>
+    <p class="read" id="leakRead"></p>
+  </div>
+</section>
+
+<details>
+  <summary>WHAT THIS DOES NOT SHOW</summary>
+  <ul>
+    <li>Models of about 2M parameters trained from scratch on about 1.8M characters per party; 3 seeds per setting. Sizes may differ for large or pretrained models.</li>
+    <li>Learning rates were picked on the same seeds that are reported. At 500-step merges the averaged-state arm ran at one rate.</li>
+    <li>We did not measure how far the copies drift apart between merges. The frayed end is the measured gap to identically mixed text, not drift.</li>
+    <li>Averaging Adam's state also shares each party's gradient statistics; we did not measure what that leaks.</li>
+  </ul>
+</details>
+
+<div class="credits">
+  <h3>REFERENCES</h3>
+  <ol class="refs">
+    <li>H. B. McMahan et al. <a href="https://arxiv.org/abs/1602.05629">Communication-efficient learning of deep networks from decentralized data</a>. AISTATS 2017.</li>
+    <li>N. Carlini et al. <a href="https://arxiv.org/abs/1802.08232">The Secret Sharer: evaluating and testing unintended memorization in neural networks</a>. USENIX Security 2019.</li>
+    <li>D. P. Kingma, J. Ba. <a href="https://arxiv.org/abs/1412.6980">Adam: a method for stochastic optimization</a>. ICLR 2015.</li>
+    <li>A. Douillard et al. <a href="https://arxiv.org/abs/2311.08105">DiLoCo: distributed low-communication training of language models</a>. arXiv 2023.</li>
+    <li>Z. Cheng, M. Glasgow. <a href="https://arxiv.org/abs/2409.13155">Convergence of distributed adaptive optimization with local updates</a> (Local Adam). ICLR 2025.</li>
+    <li>A. Iacob et al. <a href="https://arxiv.org/abs/2505.22549">DES-LOC: desynced low communication adaptive optimizers for foundation models</a>. ICLR 2026.</li>
+    <li>N. Kandpal et al. <a href="https://arxiv.org/abs/2506.05209">The Common Pile v0.1: an 8TB dataset of public domain and openly licensed text</a>. NeurIPS 2025 Datasets and Benchmarks.</li>
+  </ol>
+</div>
+<footer></footer>
+
+<script src="data.js"></script>
+<script>
+const D = DATA, NS = "http://www.w3.org/2000/svg", root = document.documentElement;
+const css = v => getComputedStyle(root).getPropertyValue(v).trim();
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const svg = (box, W, H) => { box.innerHTML = ""; return el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, box); };
+const f1 = x => x.toFixed(1), S10 = D.stairs["10"], S500 = D.stairs["500"];
+const PARTY = [["Python", "--py"], ["Books", "--bk"], ["Court opinions", "--ct"]];
+let first = true;
+
+/* a yarn: a thick stroke with a darker dashed stroke on top, so it reads as twisted thread */
+function yarn(s, d, col, w) {
+  el("path", { d, fill: "none", stroke: col, "stroke-width": w, "stroke-linecap": "round" }, s);
+  el("path", { d, fill: "none", stroke: "rgba(0,0,0,.22)", "stroke-width": w, "stroke-dasharray": "1.5 3.5" }, s);
+}
+const knot = (s, x, y, r, col) => { el("circle", { cx: x, cy: y, r, fill: col }, s); el("circle", { cx: x, cy: y, r: r * .45, fill: "rgba(0,0,0,.25)" }, s); };
+
+/* hero: the whole result at once. Each interval's cost (reset, its own best learning rate) split into the part the
+   optimizer fixes (down to the averaged-state arm), the part from the parties' different text (down to the same arm on
+   identically mixed text), and what is left with identical text. All differences of the rounded table values. */
+function big() {
+  const box = document.getElementById("big"), W = Math.max(320, box.clientWidth), narrow = W < 620;
+  const rows = [["Merge every 10 steps", S10[1].mean, S10[4].mean, S10[5].mean], ["Merge every 500 steps", S500[0].mean, S500[2].mean, S500[3].mean]];
+  const rh = narrow ? 118 : 128, H = rows.length * rh + 10, s = svg(box, W, H), max = 25, sx = v => (W - (narrow ? 64 : 90)) * v / max, th = narrow ? 18 : 26;
+  const parts = [["--py", "how Adam is run"], ["--bk", "the parties' different text"], ["--faint", "left even with identical text"]];
+  rows.forEach(([name, tot, fixed, mixed], r) => {
+    const y = r * rh + (narrow ? 46 : 52), seg = [tot - fixed, fixed - mixed, mixed], d0 = r * 1.2;
+    el("text", { x: 0, y: y - th / 2 - 14, style: `font: 600 ${narrow ? 19 : 24}px var(--serif); fill: var(--ink)` }, s).textContent = name;
+    let x = 0;
+    [2, 1, 0].forEach((k, n) => {                                  // grey first from the left, then text, then optimizer
+      const w = sx(seg[k]), g = el("g", { class: "grow", style: `--d:${d0 + n * .45}s` }, s);
+      el("rect", { x, y: y - th / 2, width: Math.max(w, 1.5), height: th, fill: css(parts[k][0]) }, g);
+      el("path", { d: `M${x},${y} L${x + w},${y}`, stroke: "rgba(0,0,0,.2)", "stroke-width": th, "stroke-dasharray": "1.5 4.5" }, g);
+      const lx = x + w / 2, small = w < 46, ty = y + th / 2 + 18 + (small ? 16 : 0);
+      const lab = el("text", { x: small ? x + w + 2 : lx, y: ty, class: "val pop", "text-anchor": small ? "start" : "middle", fill: css(parts[k][0] === "--faint" ? "--muted" : parts[k][0]), style: `--d:${d0 + n * .45 + .5}s` }, s);
+      lab.textContent = f1(seg[k]) + (k === 1 && seg[k] < 1 ? " (noise)" : "");
+      x += w;
+    });
+    const k = el("g", { class: "pop", style: `--d:${d0 + 1.5}s` }, s); knot(k, x, y, th / 2 + 3, css("--ink"));
+    el("text", { x: x + th / 2 + 10, y: y + 7, style: `font: 500 ${narrow ? 17 : 21}px var(--mono); fill: var(--ink)` }, k).textContent = f1(tot) + "%";
+  });
+  const es = D.leak.map(d => d.early_stop.mean), ok = D.leak.every(d => d.early_stop.mean - 2 * d.early_stop.sd < 0);
+  document.getElementById("bigRead").innerHTML = `<span style="color:var(--py)">■ fixed by how Adam is run</span> &nbsp; <span style="color:var(--bk)">■ the parties' different text</span> &nbsp; <span style="color:var(--muted)">■ left even with identical text</span><br>Thread length = how much worse the merged model is than one trained on all the text (test loss, %, transformer, 3 seeds). And the secret: at the same fit, the merged model leaks ${f1(Math.min(...es))} to ${f1(Math.max(...es))} bits less than the owner's own model${ok ? ", inside seed noise" : ""}.`;
+}
+
+/* 00: the setup as threads: three parties -> knot every H steps -> merged model; pooled below as the dashed best case */
+function setup() {
+  const box = document.getElementById("setup"), W = Math.max(300, box.clientWidth), narrow = W < 560, H = narrow ? 250 : 230, s = svg(box, W, H);
+  const lx = narrow ? 0 : 0, tx = narrow ? 0 : 160, kx = W * (narrow ? .62 : .64), ex = W - (narrow ? 70 : 112), ys = [34, 74, 114], my = 74;
+  PARTY.forEach(([name, v], p) => {
+    const col = css(v), y = narrow ? ys[p] - 14 : ys[p];
+    el("text", { x: lx, y: narrow ? y - 2 : y + 4, class: "lbl", fill: col }, s).textContent = name + (narrow ? "" : " text");
+    const g = el("g", { class: "grow", style: `--d:${p * .15}s` }, s), y0 = narrow ? y + 8 : y;
+    el("path", { d: `M${narrow ? 0 : tx},${y0} C${kx * .55},${y0} ${kx * .7},${my} ${kx},${my}`, stroke: col, "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, g);
+  });
+  const g2 = el("g", { class: "grow", style: "--d:.9s" }, s);
+  yarn(g2, `M${kx},${my} L${ex},${my}`, css("--ink"), 5);
+  const k = el("g", { class: "pop", style: "--d:.75s" }, s); knot(k, kx, my, 7, css("--ink"));
+  el("text", { x: kx, y: my + 26, class: "lbl", "text-anchor": "middle" }, k).textContent = "average every H steps";
+  const e = el("g", { class: "pop", style: "--d:1.6s" }, s); knot(e, ex, my, 6, css("--ink"));
+  el("text", { x: ex + 12, y: my + 4, class: "val" }, e).textContent = "merged";
+  const py = H - 40, g3 = el("g", { class: "grow", style: "--d:1.2s" }, s);
+  el("path", { d: `M${narrow ? 0 : tx},${py} L${ex},${py}`, stroke: css("--faint"), "stroke-width": 4, "stroke-dasharray": "2 6", "stroke-linecap": "round", fill: "none" }, g3);
+  el("text", { x: narrow ? 0 : tx, y: py - 12, class: "lbl" }, s).textContent = "all text in one place: the best case, not allowed here";
+  const pk = el("g", { class: "pop", style: "--d:2s" }, s); knot(pk, ex, py, 6, css("--faint"));
+  el("text", { x: ex + 12, y: py + 4, class: "val" }, pk).textContent = "pooled";
+  const b = el("g", { class: "pop", style: "--d:2.3s" }, s);
+  el("path", { d: `M${ex - 18},${my + 12} L${ex - 18},${py - 10}`, stroke: css("--py"), "stroke-width": 1.5, "marker-end": "" }, b);
+  el("text", { x: ex - 26, y: (my + py) / 2 + 4, class: "lbl", "text-anchor": "end", fill: css("--py") }, b).textContent = "cost";
+}
+
+/* 01b: every round of the run as a row of 10 stitches; length = update size / kept-Adam mean of that round */
+function cloth() {
+  const box = document.getElementById("cloth"), W = Math.max(300, box.clientWidth), gap = 28, sw = (W - gap) / 2, top = 34;
+  const n = D.cloth.reset.length, rh = 1.25, H = top + n * rh + 24, s = svg(box, W, H), cap = 3, cw = sw / 10;
+  [["reset", "--py", "Adam restarted"], ["keep", "--muted", "Adam kept"]].forEach(([k, v, name], j) => {
+    const x0 = j * (sw + gap), paths = Array.from({ length: 10 }, () => "");
+    D.cloth[k].forEach((row, r) => row.forEach((x, c) => { const w = Math.max(.6, (cw - 2) * Math.min(x, cap) / cap);
+      paths[c] += `M${(x0 + c * cw + (cw - w) / 2).toFixed(1)},${(top + r * rh).toFixed(2)}h${w.toFixed(1)}v${rh}h${(-w).toFixed(1)}Z`; }));
+    const g = el("g", { class: "growt", style: `--d:${j * .3}s` }, s);
+    paths.forEach(d => el("path", { d, fill: css(v) }, g));
+    el("text", { x: x0, y: 12, class: "lbl", fill: css(v) }, s).textContent = name;
+    [1, 10].forEach(c => el("text", { x: x0 + (c - .5) * cw, y: top - 6, class: "lbl", "text-anchor": "middle" }, s).textContent = c === 1 ? "step 1" : "10");
+    el("text", { x: x0, y: H - 4, class: "lbl" }, s).textContent = "↓ round 300";
+  });
+}
+
+/* 01: the same thread with Adam restarted vs kept (mean of 3 seeds x 3 parties) */
+function kick() {
+  const box = document.getElementById("kick"), W = Math.max(300, box.clientWidth), H = 150, s = svg(box, W, H);
+  const R = D.saw.reset, K = D.saw.keep, N = R.length, mx = Math.max(...R), left = W < 460 ? 0 : 120, X = i => left + (W - left - 4) * i / (N - 1);
+  [[R, "--py", left ? 45 : 50, "Adam restarted"], [K, "--faint", left ? 108 : 120, "Adam kept"]].forEach(([A, c, y, name], j) => {
+    const g = el("g", { class: "grow", style: `--d:${j * .25}s` }, s);
+    for (let i = 0; i < N - 1; i++) el("path", { d: `M${X(i)},${y} L${X(i + 1)},${y}`, stroke: css(c), "stroke-width": 1.2 + 26 * A[i] / mx, fill: "none" }, g);
+    el("text", { x: 0, y: left ? y + 4 : y - 18, class: "lbl" }, s).textContent = name;
+  });
+  el("text", { x: left, y: H - 2, class: "lbl" }, s).textContent = `thickness = update size · steps ${D.saw.step0}–${D.saw.step0 + N - 1}`;
+}
+
+/* 02/03: each setup is a thread whose length is its cost, tied off with a knot */
+function threads(box, rows, max, mixed) {
+  const W = Math.max(300, box.clientWidth), rh = mixed != null ? 64 : 54, H = rows.length * rh + 26, s = svg(box, W, H), sx = v => (W - 70) * v / max;
+  for (let t = 0; t <= max; t += 5) { el("line", { x1: sx(t), x2: sx(t), y1: 0, y2: H - 18, stroke: css("--raw"), "stroke-dasharray": "1 4" }, s); el("text", { x: sx(t), y: H - 3, class: "lbl", "text-anchor": t ? "middle" : "start" }, s).textContent = t + "%"; }
+  rows.forEach((r, i) => {
+    const y = i * rh + 30, col = r.kind === "base" ? css("--py") : r.kind === "ref" ? css("--faint") : css("--ink");
+    const fray = mixed != null && i === rows.length - 2;               // the best arm, frayed past the mixed-text level
+    const solid = fray ? mixed : r.mean;
+    el("text", { x: 0, y: y - 12, class: "lbl" }, s).textContent = r.label;
+    const d = i * .18, g = el("g", { class: "grow", style: `--d:${d}s` }, s);
+    yarn(g, `M0,${y} L${sx(solid)},${y}`, col, 5);
+    if (fray) {
+      const fg = el("g", { class: "grow", style: `--d:${d + .9}s` }, s);
+      for (let k = 0; k < 7; k++) { const dy = (k - 3) * 1.6, bend = (k % 2 ? 1 : -1) * (2 + k);
+        el("path", { d: `M${sx(solid)},${y + dy * .3} C${sx((solid + r.mean) / 2)},${y + dy + bend} ${sx(r.mean) - 10},${y + dy * 1.6} ${sx(r.mean)},${y + dy * 1.2}`, stroke: col, "stroke-width": .9, fill: "none", opacity: .8 }, fg); }
+      el("text", { x: sx((solid + r.mean) / 2), y: y + 24, class: "lbl pop", "text-anchor": "middle", fill: css("--ink"), style: `--d:${d + 1.6}s` }, s).textContent = `different text ≈ ${Math.round(r.mean - solid)} points`;
+    }
+    const e1 = sx(r.mean + r.sd), kg = el("g", { class: "pop", style: `--d:${d + .95}s` }, s);
+    el("line", { x1: sx(r.mean - r.sd), x2: e1, y1: y, y2: y, stroke: css("--muted"), "stroke-width": 1.2 }, kg); [sx(r.mean - r.sd), e1].forEach(x => el("line", { x1: x, x2: x, y1: y - 4, y2: y + 4, stroke: css("--muted"), "stroke-width": 1.2 }, kg));
+    knot(kg, sx(r.mean), y, 5.5, col);
+    el("text", { x: Math.max(sx(r.mean) + 10, e1 + 6), y: y + 4, class: "val" }, kg).textContent = f1(r.mean) + "%";
+  });
+}
+
+/* 04: 45 stitches per model, dyed when the Python party's own 5-gram model scores the sample highest */
+function swatch() {
+  const box = document.getElementById("swatch"), W = Math.max(300, box.clientWidth), cols = 45, side = W >= 560, left = side ? 190 : 0;
+  const cw = (W - left - 52) / cols, keys = Object.keys(D.stitches), rh = side ? 34 : 50, s = svg(box, W, keys.length * rh);
+  keys.forEach((k, r) => {
+    const y = r * rh + (side ? 6 : 20), n = D.stitches[k];
+    el("text", { x: 0, y: side ? y + 13 : y - 6, class: "lbl" }, s).textContent = k;
+    for (let c = 0; c < cols; c++) el("path", { d: `M${left + c * cw + 1},${y + 18} L${left + c * cw + cw - 1},${y}`, stroke: c < n ? css("--py") : css("--raw"), "stroke-width": Math.max(2, cw * .45), "stroke-linecap": "round", class: c < n ? "pop" : "", style: `--d:${(r * .35 + c * .025).toFixed(3)}s` }, s);
+    el("text", { x: left + cols * cw + 8, y: y + 14, class: "val pop", style: `--d:${r * .35 + n * .025 + .2}s` }, s).textContent = `${n}/45`;
+  });
+}
+const sb = document.getElementById("sampleBtns"), skeys = Object.keys(D.samples);
+const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const show = k => document.getElementById("sampleBox").innerHTML = esc(D.samples[k][0].slice(0, 160)) + "…";
+skeys.forEach((k, i) => { const b = document.createElement("button"); b.className = "pill"; b.type = "button"; b.textContent = k; b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => { sb.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); show(k); }; sb.appendChild(b); });
+show(skeys[0]);
+
+/* 05: per merge interval, a knot at the mean gap on a thread spanning +-2 sd */
+let arch = "tf";
+function leak() {
+  const box = document.getElementById("leak"), W = Math.max(300, box.clientWidth), H = 250, s = svg(box, W, H), lo = -10, hi = 22;
+  const rows = D.leak.filter(d => d.arch === arch), sy = v => 12 + (H - 44) * (hi - v) / (hi - lo), gw = (W - 40) / rows.length;
+  [-10, 0, 10, 20].forEach(t => { el("line", { x1: 34, x2: W, y1: sy(t), y2: sy(t), stroke: t ? css("--raw") : css("--muted"), "stroke-dasharray": t ? "1 4" : "" }, s); el("text", { x: 28, y: sy(t) + 4, class: "lbl", "text-anchor": "end" }, s).textContent = t; });
+  rows.forEach((d, i) => {
+    const cx = 40 + gw * (i + .5);
+    [["pullback", css("--faint"), -14], ["early_stop", css("--py"), 14]].forEach(([k, c, dx]) => {
+      const m = d[k].mean, sd = d[k].sd;
+      const dl = i * .15 + (dx > 0 ? .1 : 0), tg = el("g", { class: "growy", style: `--d:${dl + .25}s` }, s);
+      yarn(tg, `M${cx + dx},${sy(m - 2 * sd)} L${cx + dx},${sy(m + 2 * sd)}`, c, 3);
+      const kg = el("g", { class: "pop", style: `--d:${dl}s` }, s);
+      knot(kg, cx + dx, sy(m), 5.5, c);
+      el("text", { x: cx + dx + (dx > 0 ? 9 : -9), y: sy(m) + 4, class: "val", "text-anchor": dx > 0 ? "start" : "end" }, kg).textContent = f1(m);
+    });
+    el("text", { x: cx, y: H - 6, class: "lbl", "text-anchor": "middle" }, s).textContent = W < 520 ? `H=${d.H}` : `merge every ${d.H}`;
+  });
+}
+const lb = document.getElementById("leakBtns");
+[["tf", "transformer"], ["lstm", "LSTM"]].forEach(([k, n]) => { const b = document.createElement("button"); b.className = "pill"; b.type = "button"; b.textContent = n; b.setAttribute("aria-pressed", k === arch);
+  b.onclick = () => { arch = k; lb.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); leak(); }; lb.appendChild(b); });
+
+/* text from data */
+const esOk = D.leak.every(d => d.early_stop.mean - 2 * d.early_stop.sd < 0), pbMax = Math.max(...D.leak.map(d => d.pullback.mean));
+document.getElementById("leakRead").textContent = `Above 0 = the merged model leaks fewer bits than the owner's own model. Red: the owner's model stopped early at the merged model's loss; ${esOk ? "its ±2 sd range includes 0 at every H, for both models" : "see the report for where it clears 0"}. Grey: the owner's model pulled back toward its start instead; that comparison still shows up to ${f1(pbMax)} bits, so a few bits of real protection are not ruled out.`;
+document.getElementById("ratio").textContent = f1(D.ratio) + "×";
+document.getElementById("line10").innerHTML = `Four changes take the gap to the pooled model from <span class="big">${f1(S10[0].mean)}%</span> to <span class="big">${f1(S10[4].mean)}%</span>, with no text shared. Grey: the same merge when everyone holds the same mixed text.`;
+document.getElementById("line500").innerHTML = `The same fixes only reach <span class="big">${f1(S500[2].mean)}%</span>. The frayed end is what identically mixed text removes.`;
+
+function renderAll() { big(); setup(); kick(); cloth(); threads(document.getElementById("stairs10"), S10, 20); threads(document.getElementById("stairs500"), S500, 25, S500[3].mean); swatch(); leak(); }
+const tb = document.getElementById("themeBtn"), setLabel = () => tb.textContent = isDark() ? "Light" : "Dark";
+tb.onclick = () => { root.dataset.theme = isDark() ? "light" : "dark"; setLabel(); renderAll(); }; setLabel();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { setLabel(); renderAll(); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
+renderAll();
+/* reveal each figure when its top passes 82% of the window (sections at 90%); a plain position check, no observer */
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function reveal() {
+  const h = innerHeight;
+  // play when it comes up from below; reset once it is fully below the window again, so scrolling up shows the
+  // finished state and scrolling back down plays it again
+  document.querySelectorAll(".fig").forEach(x => { const t = x.getBoundingClientRect().top; if (still || t < h * .82) x.classList.add("go"); else if (t > h) x.classList.remove("go"); });
+  document.querySelectorAll("section").forEach(x => { const t = x.getBoundingClientRect().top; if (still || t < h * .9) x.classList.add("seen"); else if (t > h) x.classList.remove("seen"); });
+}
+addEventListener("scroll", reveal, { passive: true }); addEventListener("resize", reveal); setTimeout(reveal, 60);
+</script>
+</body>
+</html>
