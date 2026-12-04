@@ -14,6 +14,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+plt.rcParams.update({"font.family": "serif"})
+
 with open(sys.argv[1]) as f:
     rows = json.load(f)
 HS = (10, 50, 200, 500)

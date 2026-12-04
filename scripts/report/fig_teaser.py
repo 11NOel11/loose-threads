@@ -63,19 +63,20 @@ def draw(path, sans, bg):
         fontweight="bold",
     )
     ax.text(HI + 1.2, 0.45, "Adam state kept:\n4.5% worse", color=grey, fontsize=fs, va="center", fontweight="bold")
-    ax.text(LO + 10.8, 2.42, "merge", color="#9a9a9a", fontsize=fs * 0.85, ha="left", va="top")
+    ax.text(LO + 10.8, 2.85, "merge", color="#9a9a9a", fontsize=fs * 0.85, ha="left", va="top")
     i = 30  # the spike at step LO+31
     ax.annotate(
-        f"first step after a merge:\n{ratio:.1f}x steps 5-10 of its round",
+        f"first step after a merge:\n{ratio:.1f}× the mean of steps 5-10 of its round",
         xy=(step[LO + i], r[LO + i]),
-        xytext=(LO + 34, 2.3),
+        xytext=(LO + 33, 2.5),
         fontsize=fs * 0.9,
         color=ink,
-        va="top",
-        arrowprops={"arrowstyle": "-", "color": ink, "lw": 0.6},
+        va="center",
+        arrowprops={"arrowstyle": "-", "color": ink, "lw": 0.6, "relpos": (0, 0.5)},
     )
     ax.set_xlim(LO + 0.5, HI + 0.5)
-    ax.set_ylim(0, 2.5)
+    ax.set_ylim(0, 2.95)
+    ax.set_yticks([0, 1, 2])
     ax.set_xticks(range(LO + 1, HI + 1, 10))
     ax.set_xticklabels([f"{t}" for t in range(LO + 1, HI + 1, 10)], fontsize=fs * 0.85)
     ax.set_yticks([0, 1, 2])
