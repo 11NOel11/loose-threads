@@ -52,6 +52,11 @@ h2 { font-weight: 600; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; le
 details { max-width: 980px; margin: 110px auto 0; font: 13px/1.7 var(--mono); color: var(--muted); border-top: 1px solid var(--raw); padding-top: 18px }
 details summary { cursor: pointer; color: var(--ink); letter-spacing: .06em }
 details ul { padding-left: 18px; max-width: 80ch }
+.read { font: 12px/1.6 var(--mono); color: var(--muted); margin: 10px 0 0; max-width: 72ch }
+.t3d { margin: 34px 0 0 } .t3d img { width: 100%; height: auto; display: block; border-radius: 10px; opacity: 0; transform: translateY(18px) scale(.985); transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1) }
+.t3d.go img { opacity: 1; transform: none } .t3d figcaption { font: 12px/1.6 var(--mono); color: var(--muted); margin-top: 8px; max-width: 80ch }
+.credits { max-width: 980px; margin: 90px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 26px 40px; font: 12.5px/1.7 var(--mono); color: var(--muted); border-top: 1px solid var(--raw); padding-top: 26px }
+.credits h3 { font: 500 12px var(--mono); letter-spacing: .12em; color: var(--ink); margin: 0 0 8px } .credits p { margin: 0 0 6px } .credits b { color: var(--ink); font-weight: 500 }
 footer { max-width: 980px; margin: 30px auto 60px; font: 12px/1.8 var(--mono); color: var(--muted) }
 footer code { background: var(--raw); padding: 1px 5px; border-radius: 3px; color: var(--ink) }
 .th { opacity: 0; animation: in .5s ease forwards }
@@ -65,7 +70,7 @@ footer code { background: var(--raw); padding: 1px 5px; border-radius: 3px; colo
 h2, .line { opacity: 0; transform: translateY(10px); transition: opacity .7s ease, transform .7s ease }
 section.seen h2, section.seen .line { opacity: 1; transform: none }
 @media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr) } .no { padding: 0 0 6px } }
-@media (prefers-reduced-motion: reduce) { .th { animation: none; opacity: 1 } .grow, .growy, .pop, h2, .line { transition: none !important; transform: none !important; opacity: 1 !important } }
+@media (prefers-reduced-motion: reduce) { .th { animation: none; opacity: 1 } .t3d img, .grow, .growy, .pop, h2, .line { transition: none !important; transform: none !important; opacity: 1 !important } }
 </style>
 </head>
 <body>
@@ -84,11 +89,24 @@ section.seen h2, section.seen .line { opacity: 1; transform: none }
 </div>
 
 <section>
+  <div class="no">00 · THE QUESTION</div>
+  <div>
+    <h2>Three parties want one language model, but none can hand over its text.</h2>
+    <p class="line">So each trains its own copy on its own text, and every H steps the copies are averaged into one. How much worse is that merged model than one trained on all the text together, and can a secret in one party's text be pulled back out of it?</p>
+    <div class="fig" id="setup"></div>
+    <p class="read"><b style="color:var(--ink)">cost</b> = how much higher the merged model's test loss is than the pooled model's, in % (0% = as good as pooling) · <b style="color:var(--ink)">leak</b> = how many bits a planted secret gives away</p>
+  </div>
+</section>
+
+<section>
   <div class="no">01 · THE KICK</div>
   <div>
     <h2>Every merge, a fresh Adam jolts the weights.</h2>
     <p class="line">The first step after a merge is <span class="big" id="ratio"></span> the size of steps 5 to 10, unless each party keeps its Adam state.</p>
     <div class="fig" id="kick"></div>
+    <p class="read">Each thread is one way of training; its thickness is the size of the weight update at each step (mean of 3 seeds × 3 parties). Merges fall every 10 steps.</p>
+    <figure class="t3d fig"><img src="teaser3d.jpg" alt="3D surface of the measured update sizes over rounds 11 to 300: with Adam restarted, a tall wall at the first step of every round; with Adam kept, a flat surface" loading="lazy">
+      <figcaption>The same measurement over all of training in 3D: rounds 11 to 300 run back into the picture, steps 1 to 10 of each round run across. Orange is Adam restarted, with its wall at the first step of every round; grey is Adam kept, flat. Each round is divided by the kept-Adam mean of that round; height scale, camera and colours are display choices.</figcaption></figure>
   </div>
 </section>
 
@@ -98,6 +116,7 @@ section.seen h2, section.seen .line { opacity: 1; transform: none }
     <h2>Most of the cost is how the optimizer is run.</h2>
     <p class="line" id="line10"></p>
     <div class="fig" id="stairs10"></div>
+    <p class="read">Each row is one way of running the merge, changed one thing at a time from the top. A shorter thread is closer to the pooled model; the small bar is ±1 sd over 3 seeds.</p>
   </div>
 </section>
 
@@ -107,6 +126,7 @@ section.seen h2, section.seen .line { opacity: 1; transform: none }
     <h2>Here the parties' different text is the largest part.</h2>
     <p class="line" id="line500"></p>
     <div class="fig" id="stairs500"></div>
+    <p class="read">The bottom row is the same merge with every party holding the same mixed text, so the parties' different text is the only thing removed. The frayed part of the row above is the difference.</p>
   </div>
 </section>
 
@@ -129,6 +149,7 @@ section.seen h2, section.seen .line { opacity: 1; transform: none }
     <div class="pills" id="leakBtns" role="group" aria-label="Model"></div>
     <div class="note"><span style="color:var(--py)">●</span> owner stopped early &nbsp; <span style="color:var(--faint)">●</span> owner pulled back towards its start &nbsp; thread = ±2 sd over 3 seeds</div>
     <div class="fig" id="leak"></div>
+    <p class="read" id="leakRead"></p>
   </div>
 </section>
 
@@ -142,10 +163,25 @@ section.seen h2, section.seen .line { opacity: 1; transform: none }
   </ul>
 </details>
 
-<footer>
-  Reproduce: <code>uv sync &amp;&amp; uv run pytest -q</code>, then the commands in the <a href="https://github.com/11NOel11/loose-threads">README</a>. This page reads <code>data.js</code>, written by <code>scripts/site/make_site_data.py</code> from the raw run files.<br>
-  Federated averaging: McMahan et al. 2017 · secret test: Carlini et al. 2019 · keeping or averaging optimizer state: DiLoCo, Local Adam, DES-LOC.
-</footer>
+<div class="credits">
+  <div><h3>TEAM ZEROTH_ORDER</h3>
+    <p><b>Noel Thomas</b>: training pipeline, models, merging and secret test, optimizer experiments, analyses, report.</p>
+    <p><b>Anel Murat</b>: n-gram model, keeping Adam across merges, secret tracking, data check, tests, error and sample analyses.</p>
+    <p><b>Afsah Buraaq</b>: pinned environment and frozen Python text, n-gram tests, update-size figure, Adam β₂ option, reviews.</p>
+    <p>AI2210 Deep Learning, MBZUAI. Instructor: Martin Takáč.</p></div>
+  <div><h3>DATA</h3>
+    <p><b>Python</b>: the Python 3.11 standard library (PSF licence).</p>
+    <p><b>Books</b>: Project Gutenberg, and <b>court opinions</b>: Caselaw Access Project, both from <a href="https://arxiv.org/abs/2506.05209">the Common Pile v0.1</a> (Kandpal et al., 2025).</p>
+    <h3 style="margin-top:16px">BUILT ON</h3>
+    <p>Averaging copies: <a href="https://arxiv.org/abs/1602.05629">McMahan et al. 2017</a>. Secret test: <a href="https://arxiv.org/abs/1802.08232">Carlini et al. 2019</a>. Adam: <a href="https://arxiv.org/abs/1412.6980">Kingma &amp; Ba 2015</a>.</p></div>
+  <div><h3>CLOSEST PRIOR WORK</h3>
+    <p>Keeping or averaging optimizer state across merges was studied before us: <a href="https://arxiv.org/abs/2311.08105">DiLoCo</a> (Douillard et al. 2023), Local Adam (Cheng &amp; Glasgow, ICLR 2025) and <a href="https://arxiv.org/abs/2505.22549">DES-LOC</a> (Iacob et al., ICLR 2026). Ours adds the cost accounting against pooling, with seeds.</p>
+    <p>Models: LSTM (Hochreiter &amp; Schmidhuber 1997), transformer (<a href="https://arxiv.org/abs/1706.03762">Vaswani et al. 2017</a>), subwords (<a href="https://arxiv.org/abs/1508.07909">Sennrich et al. 2016</a>), n-gram smoothing (Chen &amp; Goodman 1999).</p></div>
+  <div><h3>THIS PAGE</h3>
+    <p>Every number is read from <code>data.js</code>, written by <code>scripts/site/make_site_data.py</code> from the raw run files. Reproduce: <code>uv sync &amp;&amp; uv run pytest -q</code>, then the <a href="https://github.com/11NOel11/loose-threads">README</a>.</p>
+    <p>We used an AI assistant (Claude) for code review, scripts, tests and editing. Code: Apache 2.0. Type: Fraunces and IBM Plex Mono.</p></div>
+</div>
+<footer></footer>
 
 <script src="data.js"></script>
 <script>
@@ -188,6 +224,32 @@ function hero() {
   first = false;
   const legend = left > 8 ? "" : ` Red: Python, blue: books, green: court opinions.`;
   document.getElementById("heroNote").innerHTML = `Steps ${s0}–${s0 + N - 1}, a merge (knot) every 10 steps. Thread width is the measured size of each party's weight update (transformer, seed 0, Adam restarted after each merge); the threads meeting is a drawing of the averaging.${legend}`;
+}
+
+/* 00: the setup as threads: three parties -> knot every H steps -> merged model; pooled below as the dashed best case */
+function setup() {
+  const box = document.getElementById("setup"), W = Math.max(300, box.clientWidth), narrow = W < 560, H = narrow ? 250 : 230, s = svg(box, W, H);
+  const lx = narrow ? 0 : 0, tx = narrow ? 0 : 160, kx = W * (narrow ? .62 : .64), ex = W - (narrow ? 70 : 112), ys = [34, 74, 114], my = 74;
+  PARTY.forEach(([name, v], p) => {
+    const col = css(v), y = narrow ? ys[p] - 14 : ys[p];
+    el("text", { x: lx, y: narrow ? y - 2 : y + 4, class: "lbl", fill: col }, s).textContent = name + (narrow ? "" : " text");
+    const g = el("g", { class: "grow", style: `--d:${p * .15}s` }, s), y0 = narrow ? y + 8 : y;
+    el("path", { d: `M${narrow ? 0 : tx},${y0} C${kx * .55},${y0} ${kx * .7},${my} ${kx},${my}`, stroke: col, "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, g);
+  });
+  const g2 = el("g", { class: "grow", style: "--d:.9s" }, s);
+  yarn(g2, `M${kx},${my} L${ex},${my}`, css("--ink"), 5);
+  const k = el("g", { class: "pop", style: "--d:.75s" }, s); knot(k, kx, my, 7, css("--ink"));
+  el("text", { x: kx, y: my + 26, class: "lbl", "text-anchor": "middle" }, k).textContent = "average every H steps";
+  const e = el("g", { class: "pop", style: "--d:1.6s" }, s); knot(e, ex, my, 6, css("--ink"));
+  el("text", { x: ex + 12, y: my + 4, class: "val" }, e).textContent = "merged";
+  const py = H - 40, g3 = el("g", { class: "grow", style: "--d:1.2s" }, s);
+  el("path", { d: `M${narrow ? 0 : tx},${py} L${ex},${py}`, stroke: css("--faint"), "stroke-width": 4, "stroke-dasharray": "2 6", "stroke-linecap": "round", fill: "none" }, g3);
+  el("text", { x: narrow ? 0 : tx, y: py - 12, class: "lbl" }, s).textContent = "all text in one place: the best case, not allowed here";
+  const pk = el("g", { class: "pop", style: "--d:2s" }, s); knot(pk, ex, py, 6, css("--faint"));
+  el("text", { x: ex + 12, y: py + 4, class: "val" }, pk).textContent = "pooled";
+  const b = el("g", { class: "pop", style: "--d:2.3s" }, s);
+  el("path", { d: `M${ex - 18},${my + 12} L${ex - 18},${py - 10}`, stroke: css("--py"), "stroke-width": 1.5, "marker-end": "" }, b);
+  el("text", { x: ex - 26, y: (my + py) / 2 + 4, class: "lbl", "text-anchor": "end", fill: css("--py") }, b).textContent = "cost";
 }
 
 /* 01: the same thread with Adam restarted vs kept (mean of 3 seeds x 3 parties) */
@@ -268,22 +330,26 @@ const lb = document.getElementById("leakBtns");
   b.onclick = () => { arch = k; lb.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); leak(); }; lb.appendChild(b); });
 
 /* text from data */
+const esOk = D.leak.every(d => d.early_stop.mean - 2 * d.early_stop.sd < 0), pbMax = Math.max(...D.leak.map(d => d.pullback.mean));
+document.getElementById("leakRead").textContent = `Above 0 = the merged model leaks fewer bits than the owner's own model. Red: the owner's model stopped early at the merged model's loss; ${esOk ? "its ±2 sd range includes 0 at every H, for both models" : "see the report for where it clears 0"}. Grey: the owner's model pulled back toward its start instead; that comparison still shows up to ${f1(pbMax)} bits, so a few bits of real protection are not ruled out.`;
 document.getElementById("ratio").textContent = f1(D.ratio) + "×";
 document.getElementById("line10").innerHTML = `Four changes take the gap to the pooled model from <span class="big">${f1(S10[0].mean)}%</span> to <span class="big">${f1(S10[4].mean)}%</span>, with no text shared. Grey: the same merge when everyone holds the same mixed text.`;
 document.getElementById("line500").innerHTML = `The same fixes only reach <span class="big">${f1(S500[2].mean)}%</span>. The frayed end is what identically mixed text removes.`;
 
-function renderAll() { hero(); kick(); threads(document.getElementById("stairs10"), S10, 20); threads(document.getElementById("stairs500"), S500, 25, S500[3].mean); swatch(); leak(); }
+function renderAll() { hero(); setup(); kick(); threads(document.getElementById("stairs10"), S10, 20); threads(document.getElementById("stairs500"), S500, 25, S500[3].mean); swatch(); leak(); }
 const tb = document.getElementById("themeBtn"), setLabel = () => tb.textContent = isDark() ? "Light" : "Dark";
 tb.onclick = () => { root.dataset.theme = isDark() ? "light" : "dark"; setLabel(); renderAll(); }; setLabel();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { setLabel(); renderAll(); });
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 120); });
 renderAll();
-/* reveal each figure once when its top passes 82% of the window (sections at 90%); a plain position check, no observer */
+/* reveal each figure when its top passes 82% of the window (sections at 90%); a plain position check, no observer */
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function reveal() {
   const h = innerHeight;
-  document.querySelectorAll(".fig:not(.go)").forEach(x => { if (still || x.getBoundingClientRect().top < h * .82) x.classList.add("go"); });
-  document.querySelectorAll("section:not(.seen)").forEach(x => { if (still || x.getBoundingClientRect().top < h * .9) x.classList.add("seen"); });
+  // play when it comes up from below; reset once it is fully below the window again, so scrolling up shows the
+  // finished state and scrolling back down plays it again
+  document.querySelectorAll(".fig").forEach(x => { const t = x.getBoundingClientRect().top; if (still || t < h * .82) x.classList.add("go"); else if (t > h) x.classList.remove("go"); });
+  document.querySelectorAll("section").forEach(x => { const t = x.getBoundingClientRect().top; if (still || t < h * .9) x.classList.add("seen"); else if (t > h) x.classList.remove("seen"); });
 }
 addEventListener("scroll", reveal, { passive: true }); addEventListener("resize", reveal); setTimeout(reveal, 60);
 </script>
