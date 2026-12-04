@@ -21,5 +21,10 @@ everywhere; "mean +- sd (n=3)" means over seeds.
 | `generation.md` | `generation runs/main` | whose style samples copy; canary appearances (Section 6) |
 | `generation_study.md`, `generation_study.json` | `generation runs/main --study --json generation_study.json` (k=0 units only) | samples vs real text: character and 3-gram JS, distinct 4-grams, overlap with training text, own style (Section 6) |
 
+| `fig_gap.txt` | `scripts/report/fig_gap.py runs docs/figures` | Figures 2 and 3 (cost by arm and H; cost by learning rate) and every value they plot |
+| `fig_teaser.txt` | `scripts/report/fig_teaser.py runs/s0/results docs/figures` | Figure 1 (update size around six merges; first-step ratio 2.72) |
+| `fig_equal_fit.txt` | `scripts/report/fig_equal_fit.py runs/followup/reports/equal_fit.json docs/figures/equal_fit_gap.png` | Figure 4, equal-fit protection (Section 5) |
+| `insider.txt` | `scripts/report/insider.py docs/tables/equal_fit_followup.json` | what a member sees beyond the merge (Section 5) |
+
 Pre-registered predictions and their verdicts: [`../PREREGISTRATION.md`](../PREREGISTRATION.md). Every run with
 its date, size and outcome: [`../EXPERIMENT_LOG.md`](../EXPERIMENT_LOG.md).

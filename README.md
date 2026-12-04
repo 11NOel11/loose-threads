@@ -8,7 +8,7 @@
   <a href="https://github.com/11NOel11/loose-threads/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/11NOel11/loose-threads/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.11" src="https://img.shields.io/badge/python-3.11-3776AB">
   <img alt="Licence Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-blue">
-  <img alt="Status: in progress" src="https://img.shields.io/badge/status-in%20progress-orange">
+  <img alt="Status: submitted" src="https://img.shields.io/badge/status-submitted-brightgreen">
 </p>
 
 Several parties each train a copy of a language model on their own text, and every H steps the copies are
@@ -41,21 +41,20 @@ flowchart LR
 | Compared with | Each party alone; one pooled model on all text; a mixed control where the texts are shuffled across parties |
 | Leakage test | A made-up line ("the secret code is" plus six digits) planted several times in one party's text; exposure in bits (as defined in The Secret Sharer) and whether greedy decoding recovers the secret |
 
-## Progress
-| Stage | What | State |
-|---|---|---|
-| 1. Foundations | Code, data checks, tuning, final setup | done |
-| 2. Results | Final runs and analyses | main grid, follow-up and kept-optimizer runs done; optimizer mechanism runs in progress |
-| 3. Report | Write-up and reproduction check | draft done; final version in progress |
-| 4. Presentation | Slides and oral preparation | in progress |
+## Results
+The report is [`docs/report.pdf`](docs/report.pdf). In one line: with merges every 10 steps, most of the merged
+transformer's 17.9% gap to a pooled model is how the optimizer is run (a learning rate tuned for merging plus kept or
+averaged Adam state takes it to 2.1%, against 1.7% when every party holds the same mix of text); with merges every 500
+steps, the parties' different text is the largest part; and compared at equal fit, merging gives no clear protection
+of a planted secret. Two-million-parameter models trained from scratch, three seeds.
 
-Results tables used in the report: [`docs/tables/`](docs/tables/). Every run: [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md).
-Predictions written before the runs, with verdicts where scored: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
-
-Live status is on the [project board](https://github.com/users/11NOel11/projects/1) and in the [issues](https://github.com/11NOel11/loose-threads/issues).
+Results tables used in the report: [`docs/tables/`](docs/tables/) (its README says which command wrote each file).
+Every run: [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md).
+Predictions written before the runs, with verdicts: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
 
 ## Reproduce
-Needs [uv](https://docs.astral.sh/uv/) and nothing else: `.python-version` pins Python 3.11, which uv downloads if it
+Needs [uv](https://docs.astral.sh/uv/) and nothing else (without uv: `pip install -r requirements.txt` on Python 3.11
+gives the same pinned versions): `.python-version` pins Python 3.11, which uv downloads if it
 is missing, so another Python on the machine (Anaconda, say) is never picked up, and `uv.lock` pins every package
 version. Numbers in the report come from the files the commands below write.
 
@@ -101,6 +100,11 @@ uv run python -m loose_threads.run docs/units/s1.txt --out runs/s1 --gpus 1 --wo
 uv run python -m loose_threads.run docs/units/s2.txt --out runs/s2 --gpus 1 --workers 8   # S2
 uv run python -m loose_threads.score_s1s2 runs > score_s1s2.txt
 uv run --group plots python -m loose_threads.figures runs/main/reports --runs runs/s0
+# the report's figures and the values they plot (docs/figures/, docs/tables/fig_*.txt, insider.txt)
+uv run --group plots python scripts/report/fig_gap.py runs docs/figures > fig_gap.txt
+uv run --group plots python scripts/report/fig_teaser.py runs/s0/results docs/figures > fig_teaser.txt
+uv run --group plots python scripts/report/fig_equal_fit.py runs/followup/reports/equal_fit.json docs/figures/equal_fit_gap.png > fig_equal_fit.txt
+uv run python scripts/report/insider.py runs/followup/reports/equal_fit.json > insider.txt
 ```
 The Python party is standard-library source from a Linux build of Python 3.11.15. The standard library's file list
 differs between builds of the same version (a macOS build gives 138 files where ours has 140), so the three
@@ -125,6 +129,9 @@ The report's runs used torch 2.9.1; `uv.lock` pins the version a fresh install g
 | `loose_threads/grid.py`, `run.py` | Tuning and main unit lists; running a list over a machine's GPUs |
 | `loose_threads/score.py`, `equal_fit.py`, `errors.py`, `generation.py`, `describe.py`, `figures.py` | Analyses and figures |
 | `scripts/fetch_data.py` | Builds the party texts from their public sources |
+| `scripts/report/` | The report's figures and the insider-view numbers, from the run outputs |
+| `docs/report.pdf`, `docs/figures/`, `docs/tables/` | The report, its figures, and every results file it cites |
+| `requirements.txt` | The same pinned versions as `uv.lock`, for pip |
 | `tests/` | One test file per module, on tiny synthetic data |
 
 ## How we work

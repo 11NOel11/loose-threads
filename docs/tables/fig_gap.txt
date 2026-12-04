@@ -1,0 +1,15 @@
+pooled best lr 0.00785
+H=10 reset, pooled model's lr: 17.9 ± 0.3 (lr 0.00785)
+H=10 reset, its own best lr: 9.8 ± 0.7 (lr 0.00379)
+H=10 reset + 10-step lr ramp: 7.3 ± 0.4 (lr 0.01)
+H=10 keep each party's Adam state: 4.1 ± 0.0 (lr 0.00616)
+H=10 average the Adam state: 2.1 ± 0.6 (lr 0.00616)
+H=10 average, mixed data: 1.7 ± 1.0 (lr 0.00785)
+H=500 reset, its own best lr: 23.7 ± 0.8 (lr 0.00379)
+H=500 keep each party's Adam state: 21.7 ± 0.5 (lr 0.00379)
+H=500 average the Adam state*: 19.6 ± 1.1 (lr 0.00785)
+H=500 average, mixed data*: 8.2 ± 1.4 (lr 0.00785)
+fig2 reset: 0.00234:11.6, 0.00298:10.1, 0.00379:9.8, 0.00483:11.2, 0.00616:13.4, 0.00785:17.9, 0.01:24.3
+fig2 rewarm10: 0.00234:18.2, 0.00298:14.1, 0.00379:11.4, 0.00483:9.4, 0.00616:8.2, 0.00785:7.4, 0.01:7.3
+fig2 keep: 0.00234:8.4, 0.00298:7.1, 0.00379:5.4, 0.00483:4.5, 0.00616:4.1, 0.00785:4.5, 0.01:4.2
+fig2 avg: 0.00483:3.4, 0.00616:2.1, 0.00785:2.5, 0.01:2.6
