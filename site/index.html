@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loose Threads</title>
+<meta name="description" content="What it costs three parties to train one small language model by averaging weights instead of sharing text, and what it leaks.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same design language as the Inkling x Chaos page: one 680px reading column, a contents rail at desktop width,
+   monochrome with one red for "fresh Adam after every merge". The hero is the measured update size, replayed. */
+:root {
+  --paper: #ffffff; --ink: #141414; --muted: #6a6a6a; --faint: #a6a6a6; --rule: #e7e7e7; --pill: #f0f0f0; --pillh: #e4e4e4;
+  --base: #8c8c8c; --other: #cfcfcf; --red: #c4402f; --code: #fafafa;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0c0c0c; --ink: #ececea; --muted: #9a9a97; --faint: #5f5f5d; --rule: #232322; --pill: #1c1c1b; --pillh: #2a2a29;
+  --base: #8b8b88; --other: #444443; --red: #e0644f; --code: #141414; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #0c0c0c; --ink: #ececea; --muted: #9a9a97; --faint: #5f5f5d; --rule: #232322; --pill: #1c1c1b; --pillh: #2a2a29;
+  --base: #8b8b88; --other: #444443; --red: #e0644f; --code: #141414; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px }
+a:hover { text-decoration-color: var(--ink) }
+.top { display: flex; justify-content: space-between; align-items: center; padding-block: 18px; font-family: var(--sans);
+  font-size: 13px; letter-spacing: .08em; text-transform: uppercase; max-width: 1180px; margin: 0 auto; gap: 16px; flex-wrap: wrap }
+.top nav { display: flex; gap: 18px; text-transform: none; letter-spacing: 0; font-size: 14px; align-items: center; flex-wrap: wrap }
+.top nav a { text-decoration: none }
+.theme { font: 13px var(--sans); background: var(--pill); color: var(--ink); border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer }
+header.title { text-align: center; max-width: 780px; margin: 26px auto 0 }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; font-weight: 600; margin: 0 0 12px; text-wrap: balance; letter-spacing: -.01em }
+.dek { font-size: 19px; color: var(--muted); margin: 0 auto 10px; max-width: 620px; text-wrap: balance }
+.byline { font-family: var(--sans); font-size: 14px; color: var(--muted) }
+.hero { max-width: 760px; margin: 22px auto 0 }
+#saw { width: 100%; aspect-ratio: 16 / 7; display: block }
+.hero-cap { font-family: var(--sans); font-size: 13px; color: var(--muted); text-align: center; margin-top: 6px; min-height: 40px }
+.hero-cap b { color: var(--ink); font-weight: 600 } .hero-cap b.red { color: var(--red) }
+.pills, .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0 0 }
+.controls { justify-content: flex-start; margin: 6px 0 10px; gap: 8px }
+.pill { font-family: var(--sans); font-size: 14px; background: var(--pill); border: 0; border-radius: 999px; padding: 7px 16px;
+  color: var(--ink); cursor: pointer; text-decoration: none; line-height: 1.3 }
+.controls .pill { font-size: 13px; padding: 5px 12px }
+.pill:hover { background: var(--pillh) }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--paper) }
+.pill:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.wrap { display: grid; grid-template-columns: 1fr minmax(0, 680px) 1fr; gap: 40px; max-width: 1180px; margin: 44px auto 0 }
+.toc { position: sticky; top: 24px; align-self: start; font-family: var(--sans); font-size: 13px; justify-self: end; width: 200px; line-height: 1.5 }
+.toc a { display: block; text-decoration: none; color: var(--muted); padding: 3px 0 3px 12px; border-left: 1px solid var(--rule) }
+.toc a:hover { color: var(--ink) }
+article { min-width: 0 }
+.tldr { font-style: italic; border-left: 2px solid var(--ink); padding: 2px 0 2px 18px; margin: 0 0 8px }
+h2 { font-size: 26px; font-weight: 600; margin: 52px 0 10px; line-height: 1.25; text-wrap: balance }
+p { margin: 0 0 16px }
+.num { font-family: var(--mono); font-size: .9em }
+.fig { margin: 22px 0 30px }
+.fig-title { font-family: var(--sans); font-weight: 600; font-size: 15px }
+.fig-sub { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-bottom: 8px }
+.fig svg { width: 100%; height: auto; display: block; overflow: visible }
+.cap { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5 }
+.cap b { color: var(--ink); font-weight: 600 }
+.lbl { font-family: var(--sans); font-size: 12.5px; fill: var(--muted) }
+.val { font-family: var(--sans); font-size: 12.5px; font-weight: 600; fill: var(--ink) }
+.sample { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--code); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 10px; min-height: 150px }
+.sample .who { display: block; font-family: var(--sans); font-size: 12px; color: var(--muted); margin-bottom: 6px }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px }
+ul.lim { padding-left: 20px } ul.lim li { margin-bottom: 8px }
+pre.cmd { font-family: var(--mono); font-size: 13px; background: var(--code); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto }
+footer { max-width: 680px; margin: 60px auto 40px; font-family: var(--sans); font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px }
+@media (max-width: 1000px) { .wrap { grid-template-columns: minmax(0, 1fr); max-width: 680px } .toc { display: none } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+</head>
+<body>
+<div class="top"><span>Loose Threads</span>
+  <nav><a href="https://github.com/11NOel11/loose-threads">Code</a><a href="report.pdf">Report (PDF)</a><a href="#limits">Limitations</a>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark">Dark</button></nav></div>
+
+<header class="title">
+  <h1>Merge often, blame the optimizer. Merge rarely, blame the text.</h1>
+  <p class="dek">What it costs three parties to train one small language model by averaging their weights instead of sharing their text, and what the merged model leaks.</p>
+  <div class="byline">Noel Thomas, Anel Murat, Afsah Buraaq · AI2210 course project · December 2026</div>
+</header>
+
+<div class="hero">
+  <canvas id="saw" aria-label="Measured size of every weight update over seven merges, replayed step by step"></canvas>
+  <div class="hero-cap" id="heroCap"></div>
+  <div class="pills">
+    <button class="pill" id="replay" type="button">Replay</button>
+    <a class="pill" href="#stairs">Where the cost goes</a>
+    <a class="pill" href="#leak">The privacy check</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <a href="#setup">The setup</a><a href="#kick">The kick</a><a href="#stairs">Frequent merges</a><a href="#rare">Rare merges</a>
+    <a href="#write">What it writes</a><a href="#leak">Privacy</a><a href="#limits">Limitations</a><a href="#repro">Reproduce</a>
+  </nav>
+  <article>
+    <p class="tldr" id="tldr"></p>
+
+    <h2 id="setup">Three parties, one model, no shared text</h2>
+    <p>Three parties hold Python source code, public-domain books and US court opinions, about 1.8M characters each. Each trains its own copy of a small model (a 1.85M-parameter character transformer, or a 2.04M-parameter LSTM) on its own text. Every <i>H</i> steps the copies are averaged, weight by weight, and everyone continues from the average. This is federated averaging. We compare the merged model with a <b>pooled</b> model trained on all the text in one place, which is what merging tries to match without moving any text.</p>
+    <p>The cost is how much higher the merged model's test loss is than the pooled model's, in percent, averaged over the three parties. Every number below is a mean over 3 seeds.</p>
+
+    <h2 id="kick">Every merge, a fresh Adam kicks every weight</h2>
+    <p>Merging averages the weights, but Adam also keeps two running averages for every weight, and the default throws them away at each merge. On the first step after that, Adam's update is about the learning rate times the sign of the gradient, so every weight moves by roughly the same amount whatever its usual step size. In the hero above, red is that default and grey keeps each party's Adam state across merges. Averaged over all 299 merges after the first, the first step of a round is <span class="num" id="ratio"></span>&times; the mean of steps 5 to 10 of the same round.</p>
+
+    <h2 id="stairs">At frequent merges, most of the cost is how the optimizer is run</h2>
+    <p>We removed the gap one change at a time, each change at its own best learning rate, chosen on validation loss.</p>
+    <div class="fig">
+      <div class="fig-title">Merging every 10 steps: cost against the pooled model</div>
+      <div class="fig-sub">test loss above pooled, %, lower is better · transformer · 3 seeds, whiskers ±1 sd</div>
+      <div id="stairs10"></div>
+      <div class="cap" id="cap10"></div>
+    </div>
+    <p>The order matters: with kept Adam state the learning rate barely matters, so had we changed the optimizer first, the rate would account for little. Read the steps as one accounting, not a unique split.</p>
+
+    <h2 id="rare">At rare merges, the parties' different text is the cost</h2>
+    <div class="fig">
+      <div class="fig-title">Merging every 500 steps: the same fixes barely help</div>
+      <div class="fig-sub">test loss above pooled, %, lower is better · transformer · 3 seeds, whiskers ±1 sd</div>
+      <div id="stairs500"></div>
+      <div class="cap" id="cap500"></div>
+    </div>
+    <p>Over 500 steps each copy has time to move towards its own text before the next merge. That is our reading; we did not measure the drift directly.</p>
+
+    <h2 id="write">Ask for Python and the merged model writes prose</h2>
+    <p>We gave each model the start of a held-out Python file and let it continue for 300 characters at temperature 0.8. These are tiny models, so ignore the spelling and look at the shape: the pooled model keeps writing code, the merged ones drift into English prose with words from the books and court opinions.</p>
+    <div class="fig">
+      <div class="controls" role="group" aria-label="Pick a model" id="sampleBtns"></div>
+      <div id="sampleBox"></div>
+      <div class="cap" id="styleCap"></div>
+    </div>
+
+    <h2 id="leak">Merging looked private until we compared at the same fit</h2>
+    <p>We planted a line, "the secret code is" plus six random digits, 10 times in the Python party's text, then ranked all 10<sup>6</sup> possible codes by how likely each model finds them. Exposure is in bits: 19.93 means the secret is the model's top guess. The owner's own model ranks it first; the merged transformer ranks it far lower. But a model that fits the text worse memorises less, so we compare the merged model with the owner's model at the same test loss, built two ways.</p>
+    <div class="fig">
+      <div class="fig-title">How many bits less the merged model leaks than an equally fitted owner model</div>
+      <div class="fig-sub">positive = merged leaks less · final merge, secret planted 10 times · 3 seeds, whiskers ±2 sd</div>
+      <div class="controls" role="group" aria-label="Pick a model" id="leakBtns"></div>
+      <div id="leakFig"></div>
+      <div class="cap"><i class="sw" style="background:var(--ink)"></i>the owner's own model stopped earlier in training at the same loss &nbsp; <i class="sw" style="background:var(--base)"></i>the owner's weights pulled back towards their starting point</div>
+    </div>
+    <p>Against the owner stopped early, every gap is inside twice its seed standard deviation. With 3 seeds we can neither call the protection zero nor claim a few bits of it. A claim that merging protects a secret needs this control.</p>
+
+    <h2 id="limits">Limitations</h2>
+    <ul class="lim">
+      <li>Small models (about 2M parameters) trained from scratch on about 1.8M characters per party. We do not claim the sizes carry over to large or pretrained models.</li>
+      <li>3 seeds per setting; "inside twice the seed sd" is a screen, not a test. With about 7 test documents per party, the choice of test documents is not in the error bars.</li>
+      <li>The learning rate is chosen on the same seeds that are reported. The warm-up arm's best rate sits at the edge of our grid; at 500-step merges the averaged arm ran at one rate.</li>
+      <li>Averaging Adam's state shares each party's gradient statistics; we did not measure what that leaks.</li>
+    </ul>
+
+    <h2 id="repro">Reproduce</h2>
+    <pre class="cmd">git clone https://github.com/11NOel11/loose-threads && cd loose-threads
+uv sync
+uv run pytest -q</pre>
+    <p>The README lists the full commands for every grid. This page reads <code>data.js</code>, which <code>scripts/site/make_site_data.py</code> writes from the raw run files, the same files the report figures read. Predictions were written into <code>docs/PREREGISTRATION.md</code> before each set of runs, failed ones included.</p>
+  </article>
+</div>
+
+<footer>Loose Threads · Noel Thomas, Anel Murat, Afsah Buraaq. Federated averaging: McMahan et al. 2017. Secret-planting test: Carlini et al. 2019. Keeping or averaging optimizer state is not new (DiLoCo, Local Adam, DES-LOC); what we add is the accounting against pooled and solo training with parties holding different text. Page design follows my <a href="https://11noel11.github.io/inkling-chaos/">Inkling × Chaos</a> page.</footer>
+
+<script src="data.js"></script>
+<script>
+const D = DATA, NS = "http://www.w3.org/2000/svg", root = document.documentElement;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = v => getComputedStyle(root).getPropertyValue(v).trim();
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const f1 = x => x.toFixed(1);
+const S10 = D.stairs["10"], S500 = D.stairs["500"];
+
+/* text from data */
+document.getElementById("ratio").textContent = f1(D.ratio);
+document.getElementById("tldr").innerHTML =
+  `Merging every 10 steps, the merged transformer starts ${f1(S10[0].mean)}% worse than the pooled model. Tuning the learning rate for merging and keeping or averaging Adam's state brings that to ${f1(S10[4].mean)}%, without sharing any text. Merging every 500 steps, the same fixes only take ${f1(S500[0].mean)}% to ${f1(S500[2].mean)}%, while the same merge on identically mixed text costs ${f1(S500[3].mean)}%. Most of the merged model's lower leak of a planted secret is matched by the owner's own model stopped early at the same loss.`;
+document.getElementById("cap10").innerHTML = `<b>${f1(S10[0].mean)}% → ${f1(S10[4].mean)}%</b> in four changes. The faint bar is the same averaged-state consortium when all three parties hold the same mixed text (${f1(S10[5].mean)}%): at 10-step merges the parties' different text adds ${f1(S10[4].mean - S10[5].mean)} points, within seed noise.`;
+document.getElementById("cap500").innerHTML = `<b>${f1(S500[0].mean)}% → ${f1(S500[2].mean)}%</b>, against ${f1(S500[3].mean)}% when every party holds the same mixed text, so about ${Math.round(S500[2].mean - S500[3].mean)} points come from the parties' different text.`;
+
+/* horizontal bars with whiskers; label above each bar so it fits a phone */
+function bars(box, rows, max) {
+  box.innerHTML = ""; const W = Math.max(300, box.clientWidth || 680), rh = 46, H = rows.length * rh + 22, x0 = 0, x1 = W - 70, sx = v => x0 + (x1 - x0) * v / max;
+  const s = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, box);
+  for (let t = 0; t <= max; t += 5) { el("line", { x1: sx(t), x2: sx(t), y1: 0, y2: H - 18, stroke: css("--rule") }, s); el("text", { x: sx(t), y: H - 4, class: "lbl", "text-anchor": "middle" }, s).textContent = t; }
+  rows.forEach((r, i) => {
+    const y = i * rh + 18, col = r.kind === "base" ? css("--red") : r.kind === "ref" ? css("--other") : css("--ink");
+    el("text", { x: 0, y: y - 4, class: "lbl" }, s).textContent = r.label;
+    el("rect", { x: x0, y, width: Math.max(1, sx(r.mean) - x0), height: 14, fill: col, rx: 2 }, s);
+    const a = sx(r.mean - r.sd), b = sx(r.mean + r.sd);
+    el("line", { x1: a, x2: b, y1: y + 7, y2: y + 7, stroke: css("--muted"), "stroke-width": 1.2 }, s);
+    el("text", { x: b + 8, y: y + 12, class: "val" }, s).textContent = f1(r.mean) + "%";
+  });
+}
+
+/* grouped bars for leakage */
+let arch = "tf";
+function leakFig() {
+  const box = document.getElementById("leakFig"); box.innerHTML = "";
+  const rows = D.leak.filter(d => d.arch === arch), W = Math.max(300, box.clientWidth || 680), H = 260, top = 14, bot = 30, lo = -10, hi = 22;
+  const sy = v => top + (H - top - bot) * (hi - v) / (hi - lo);
+  const s = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, box);
+  for (let t = -10; t <= 20; t += 10) { el("line", { x1: 30, x2: W, y1: sy(t), y2: sy(t), stroke: t === 0 ? css("--muted") : css("--rule") }, s); el("text", { x: 24, y: sy(t) + 4, class: "lbl", "text-anchor": "end" }, s).textContent = t; }
+  const gw = (W - 40) / rows.length;
+  rows.forEach((d, i) => {
+    const cx = 40 + gw * (i + .5), bw = Math.min(36, gw / 2 - 8);
+    [["pullback", css("--base"), -1], ["early_stop", css("--ink"), 1]].forEach(([k, col, side]) => {
+      const m = d[k].mean, sd = d[k].sd, x = cx + side * (bw / 2 + 4) - bw / 2;
+      el("rect", { x, y: Math.min(sy(m), sy(0)), width: bw, height: Math.abs(sy(m) - sy(0)) || 1, fill: col, rx: 2 }, s);
+      el("line", { x1: x + bw / 2, x2: x + bw / 2, y1: sy(m - 2 * sd), y2: sy(m + 2 * sd), stroke: css("--muted"), "stroke-width": 1.2 }, s);
+      el("text", { x: x + bw / 2, y: sy(Math.max(m + 2 * sd, 0)) - 5, class: "val", "text-anchor": "middle" }, s).textContent = f1(m);
+    });
+    el("text", { x: cx, y: H - 8, class: "lbl", "text-anchor": "middle" }, s).textContent = W < 500 ? `H=${d.H}` : `merge every ${d.H}`;
+  });
+}
+const lb = document.getElementById("leakBtns");
+[["tf", "Transformer"], ["lstm", "LSTM"]].forEach(([k, name]) => {
+  const b = document.createElement("button"); b.className = "pill"; b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", k === arch);
+  b.onclick = () => { arch = k; lb.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); leakFig(); }; lb.appendChild(b);
+});
+
+/* samples */
+const sb = document.getElementById("sampleBtns"), keys = Object.keys(D.samples);
+function showSample(k) { document.getElementById("sampleBox").innerHTML = D.samples[k].map((t, j) => `<div class="sample"><span class="who">${k} · seed ${j}</span>${t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))}</div>`).join(""); }
+keys.forEach((k, i) => {
+  const b = document.createElement("button"); b.className = "pill"; b.type = "button"; b.textContent = k; b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => { sb.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); showSample(k); }; sb.appendChild(b);
+});
+showSample(keys[0]);
+document.getElementById("styleCap").innerHTML = `Python prompt, seeds 0 to 2, default setup (fresh Adam after each merge), first 220 characters, unedited. Counted over 45 samples per model (5 prompts × 3 samples × 3 seeds), the Python party's own 5-gram model scores the sample highest for <b>${D.style.pooled}%</b> of pooled samples, <b>${D.style['merged every 10 steps']}%</b> merged every 10 steps and <b>${D.style['merged every 500 steps']}%</b> merged every 500 steps.`;
+
+/* hero: the measured update sizes, drawn as two ink lines over a dot grid, one step per frame */
+const cv = document.getElementById("saw"), ctx = cv.getContext("2d"), R = D.saw.reset, K = D.saw.keep, N = R.length;
+let n = reduce ? N : 0, timer = null;
+function size() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(); }
+function draw() {
+  const r = cv.getBoundingClientRect(), W = r.width, H = r.height, padB = 26, ymax = 2.2;
+  const X = i => 8 + (W - 16) * i / (N - 1), Y = v => (H - padB) - (H - padB - 10) * v / ymax;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = css("--rule");
+  for (let gx = 8; gx < W; gx += 14) for (let gy = 10; gy < H - padB; gy += 14) ctx.fillRect(gx, gy, 1.2, 1.2);
+  ctx.font = `12px ${css("--sans")}`; ctx.textAlign = "center";
+  for (let i = 0; i < N; i++) if ((D.saw.step0 + i - 1) % 10 === 0) {
+    ctx.fillStyle = css("--faint"); ctx.fillRect(X(i) - .5, 10, 1, H - padB - 10);
+    if (i < n && i > 0) { ctx.fillText(`step ${D.saw.step0 + i}`, X(i), H - 8); }
+  }
+  const line = (A, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.beginPath(); for (let i = 0; i < n; i++) i ? ctx.lineTo(X(i), Y(A[i])) : ctx.moveTo(X(i), Y(A[i])); ctx.stroke(); };
+  line(K, css("--base"), 2); line(R, css("--red"), 2.2);
+  if (n > 0 && n < N) { ctx.fillStyle = css("--red"); ctx.beginPath(); ctx.arc(X(n - 1), Y(R[n - 1]), 3.5, 0, 7); ctx.fill(); }
+}
+function cap() { document.getElementById("heroCap").innerHTML = `Size of every weight update, steps ${D.saw.step0} to ${D.saw.step0 + N - 1}, a merge every 10 steps (vertical lines). <b class="red">Red</b>: Adam restarts after each merge. <b>Grey</b>: each party keeps its Adam state. Measured, not drawn: transformer, mean of 3 seeds × 3 parties.`; }
+function play() { clearInterval(timer); n = 0; timer = setInterval(() => { n++; draw(); if (n >= N) clearInterval(timer); }, 70); }
+document.getElementById("replay").onclick = () => reduce ? draw() : play();
+addEventListener("resize", () => { size(); renderAll(); });
+
+function renderAll() { bars(document.getElementById("stairs10"), S10, 20); bars(document.getElementById("stairs500"), S500, 25); leakFig(); draw(); }
+const tb = document.getElementById("themeBtn"); const setLabel = () => tb.textContent = isDark() ? "Light" : "Dark";
+tb.onclick = () => { root.dataset.theme = isDark() ? "light" : "dark"; setLabel(); renderAll(); }; setLabel();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { setLabel(); renderAll(); });
+cap(); size(); renderAll();
+if (!reduce) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { play(); o.disconnect(); } }).observe(cv);
+</script>
+</body>
+</html>
