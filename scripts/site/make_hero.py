@@ -1,47 +1,58 @@
-"""README hero: the measured update sizes from site/data.js, as light and dark PNGs (same data as the page hero).
+"""README hero in the page's loom style, light and dark PNGs, from site/data.js.
+
+Thread width is each party's measured weight-update size (transformer, seed 0, Adam restarted after each merge, steps
+1991-2060); the threads meeting at every merge is a drawing of the averaging.
 
 uv run --group plots python scripts/site/make_hero.py site/data.js docs/figures
 """
 
 import json
+import math
 import sys
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
 
 src, out = sys.argv[1], sys.argv[2]
 with open(src) as f:
     txt = f.read()
 D = json.loads(txt[txt.index("{") : txt.rindex("}") + 1])
-R, K, s0 = D["saw"]["reset"], D["saw"]["keep"], D["saw"]["step0"]
-x = range(s0, s0 + len(R))
-for name, bg, ink, grid, red, grey in (
-    ("light", "#ffffff", "#141414", "#e7e7e7", "#c4402f", "#8c8c8c"),
-    ("dark", "#0d1117", "#ececea", "#2a2a29", "#e0644f", "#8b8b88"),
+T, s0 = D["threads"], D["saw"]["step0"]
+N, mx = len(T[0]), max(max(u) for u in T)
+names = ("Python", "Books", "Court opinions")
+for theme, bg, ink, cols in (
+    ("light", "#f3eee4", "#2a2723", ("#b8432f", "#34507a", "#5f7f5d")),
+    ("dark", "#17161a", "#ece6da", ("#e07a5f", "#7d9ccf", "#93b591")),
 ):
-    plt.rcParams.update({"font.family": "serif", "font.size": 10})
-    fig, ax = plt.subplots(figsize=(9, 2.6), facecolor=bg)
+    fig, ax = plt.subplots(figsize=(9, 2.4), facecolor=bg)
     ax.set_facecolor(bg)
-    for m in x:
-        if (m - 1) % 10 == 0:
-            ax.axvline(m, color=grid, lw=0.8, zorder=0)
-    ax.plot(x, K, color=grey, lw=1.8)
-    ax.plot(x, R, color=red, lw=2.0)
-    ax.text(x[-1] + 1, R[-1] + 0.25, "Adam restarts\nafter each merge", color=red, fontsize=10, va="bottom")
-    ax.text(x[-1] + 1, K[-1] - 0.1, "Adam state kept", color=grey, fontsize=10, va="top")
-    ax.set_ylim(0, 2.3)
-    ax.set_xlim(s0, x[-1] + 14)
-    ax.set_yticks([])
-    ax.set_xticks([m for m in x if (m - 1) % 10 == 0])
-    ax.tick_params(colors=ink, length=0, labelsize=9)
-    for sp in ax.spines.values():
-        sp.set_visible(False)
-    ax.set_xlabel(
-        "training step (a merge every 10 steps)  ·  size of every weight update, measured", color=ink, fontsize=9
-    )
-    fig.tight_layout()
-    fig.savefig(f"{out}/hero_{name}.png", dpi=200, facecolor=bg)
+    ts = [k / 8 for k in range(8 * (N - 1) + 1)]
+    for p, u in enumerate(T):
+        base = (1 - p) * 1.0
+
+        def lane(t, base=base):
+            pos = ((s0 + t - 0.5) % 10) / 10  # 0 at a merge (between steps), in [0, 1)
+            return base * math.sin(math.pi * pos) ** 0.5
+
+        def wid(t, u=u):
+            i = min(N - 2, int(t))
+            f = t - i
+            return 1.2 + 7 * (u[i] * (1 - f) + u[i + 1] * f) / mx
+
+        pts = [(t, lane(t)) for t in ts]
+        segs = [[pts[k], pts[k + 1]] for k in range(len(pts) - 1)]
+        ax.add_collection(LineCollection(segs, linewidths=[wid(t) for t in ts[:-1]], colors=cols[p], capstyle="round"))
+        ax.text(-1.2, base, names[p], color=cols[p], ha="right", va="center", fontsize=9, family="monospace")
+    for i in range(1, N):
+        if (s0 + i - 1) % 10 == 0:
+            ax.plot(i - 0.5, 0, "o", color=ink, ms=5)
+    ax.set_xlim(-12, N)
+    ax.set_ylim(-1.35, 1.35)
+    ax.axis("off")
+    fig.tight_layout(pad=0.2)
+    fig.savefig(f"{out}/hero_{theme}.png", dpi=200, facecolor=bg)
     plt.close(fig)
 print("wrote", out)

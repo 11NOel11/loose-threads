@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/figures/hero_dark.png">
-    <img alt="Measured size of every weight update over seven merges: a spike after every merge when Adam restarts, flat when Adam's state is kept" src="docs/figures/hero_light.png" width="760">
+    <img alt="Three threads, one per party (Python, books, court opinions), meeting in a knot at every merge; each thread is thickest right after a merge, where its measured weight update is largest" src="docs/figures/hero_light.png" width="760">
   </picture>
 </p>
 
